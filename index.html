@@ -138,7 +138,7 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
     <button class="tbtn on" data-v="overview">All states</button>
     <button class="tbtn" data-v="state">State</button>
     <button class="tbtn" data-v="bill">Bill</button>
-    <button class="tbtn" data-v="org">Organisation</button>
+    <button class="tbtn" data-v="org">Organization</button>
     <button class="tbtn" data-v="search">Search</button>
   </nav>
   <div class="rtsw" id="rtsw">
@@ -161,7 +161,7 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
   <div class="rtslot"></div>
   <div class="block"><h2>Map</h2><div class="legend" id="ov-mapleg"></div><div id="ov-map"></div></div>
   <div class="block">
-    <h2>Organisation positions by state and year</h2>
+    <h2>Organization positions by state and year</h2>
     <div class="ctl" id="ov-ctl"></div>
     <div class="legend" id="ov-leg"></div>
     <div id="ov-grid"></div>
@@ -174,10 +174,10 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
   <h1 id="st-title"></h1>
   <p class="facts" id="st-facts"></p>
   <div class="rtslot"></div>
-  <div class="block"><h2>Organisation positions per year</h2><div class="legend" id="st-leg1"></div><div class="grid g2" id="st-years"></div></div>
+  <div class="block"><h2>Organization positions per year</h2><div class="legend" id="st-leg1"></div><div class="grid g2" id="st-years"></div></div>
   <div class="block"><h2 id="st-coal-h"></h2><div class="legend" id="st-coleg"></div><div id="st-coal" style="position:relative"></div></div>
   <div class="grid g2">
-    <div class="block"><h2>Organisations active per year</h2><div id="st-orgs"></div></div>
+    <div class="block"><h2>Organizations active per year</h2><div id="st-orgs"></div></div>
     <div class="block"><h2>Bills by furthest stage reached</h2><div id="st-stage"></div></div>
   </div>
   <div class="block"><h2>Sectors</h2><div class="legend" id="st-leg3"></div><div id="st-sectors"></div></div>
@@ -185,9 +185,9 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
     <div style="margin-top:8px;max-width:640px"><div class="panel-t">Years <span id="st-yrs" style="font-weight:400"></span></div><div id="st-brush"></div></div></div>
   <div class="grid g2">
     <div class="block"><h2>Topics</h2><div class="scroll"><table id="st-topics"></table></div></div>
-    <div class="block"><h2>Most active organisations</h2><div class="scroll"><table id="st-toporgs"></table></div></div>
+    <div class="block"><h2>Most active organizations</h2><div class="scroll"><table id="st-toporgs"></table></div></div>
   </div>
-  <div class="block"><h2>Bills with the most organisations</h2><div class="scroll"><table id="st-topbills"></table></div></div>
+  <div class="block"><h2>Bills with the most organizations</h2><div class="scroll"><table id="st-topbills"></table></div></div>
 </section>
 
 <section class="view" id="v-bill">
@@ -199,7 +199,7 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
     <div class="block">
       <div class="legend" id="b-leg"></div>
       <div id="b-timeline"></div>
-      <h2 style="margin-top:22px">Organisations on record, cumulative</h2>
+      <h2 style="margin-top:22px">Organizations on record, cumulative</h2>
       <div class="legend" id="b-leg2"></div>
       <div class="grid g2" id="b-cum"></div>
     </div>
@@ -210,8 +210,8 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
 </section>
 
 <section class="view" id="v-search">
-  <h1>Search organisations</h1>
-  <div class="qbox"><label>Organisation name <input id="q" type="search" autocomplete="off" spellcheck="false"></label>
+  <h1>Search organizations</h1>
+  <div class="qbox"><label>Organization name <input id="q" type="search" autocomplete="off" spellcheck="false"></label>
     <label>State <select id="qst"></select></label></div>
   <p class="facts" id="q-facts" style="margin-top:12px"></p>
   <div class="block" style="margin-top:6px"><table id="q-res"></table></div>
@@ -232,7 +232,7 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
     <div class="block"><h2>Closest allies</h2><table id="o-allies"></table></div>
     <div class="block"><h2>Most frequent opponents</h2><table id="o-opps"></table></div>
   </div>
-  <div class="block"><h2>Similar organisations</h2><table id="o-similar"></table></div>
+  <div class="block"><h2>Similar organizations</h2><table id="o-similar"></table></div>
   <div class="block"><h2 id="o-recent-h">Recent positions</h2><div class="scroll"><table id="o-recent"></table></div>
     <div class="ctl" style="margin-top:6px"><button class="linkbtn" id="o-more"></button></div></div>
 </section>
@@ -244,10 +244,10 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
 <script>
 // ---------------------------------------------------------------- labels
 const TOPIC={MAC:"Taxes & budget",CIV:"Civil rights",HEA:"Health",AGR:"Agriculture",LAB:"Labor",EDU:"Education",ENV:"Environment",ENE:"Energy",IMM:"Immigration",TRN:"Transportation",CRM:"Criminal justice",JUD:"Courts & civil law",WEL:"Social welfare",HOU:"Housing",COM:"Commerce & professions",INS:"Insurance",DEF:"Military & emergencies",TEC:"Technology",INT:"International",GOV:"Government operations",ELE:"Elections",LOC:"Local government",PLW:"Public lands & water",CUL:"Culture & recreation",OTH:"No policy content",UNK:"No topic"};
-const SECTOR={AGR:"Agriculture",FOOD:"Food & beverage",ALC:"Alcohol",TOB:"Tobacco",CAN:"Cannabis",GAM:"Gambling",OIL:"Oil & gas",MIN:"Mining",ELE:"Electric utilities",WAT:"Water",TEL:"Telecom",MED:"Media",CON:"Construction",RE:"Real estate",BNK:"Banking",INS:"Insurance",FIN:"Finance",HPRO:"Health professionals",HOSP:"Hospitals & nursing homes",HSVC:"Health services",PHRM:"Pharmaceuticals",LAW:"Lawyers & lobbyists",TRN:"Transportation",RET:"Retail",BUS:"General business",MFG:"Manufacturing",LOD:"Lodging & tourism",EDU:"Education",LAB:"Labor unions",GOV:"Government",ENV:"Environment",GUN:"Guns",SOC:"Social advocacy & services",CIV:"Liberal / civil rights",CRV:"Conservative",OTH:"Other",NA:"Not applicable",UNL:"Unlabelled"};
-const OTYPE={F:"Firm",I:"Institution",T:"Trade association",B:"Peak business association",P:"Professional association",U:"Union",A:"Citizen / cause group",S:"Service charity",R:"Religious body",K:"Think tank",C:"Coalition",N:"Association of institutions or governments",G:"Government unit",Q:"Party / PAC",L:"Lobbying firm",X:"Other",NA:"Individual or unparseable",UNL:"Unlabelled"};
+const SECTOR={AGR:"Agriculture",FOOD:"Food & beverage",ALC:"Alcohol",TOB:"Tobacco",CAN:"Cannabis",GAM:"Gambling",OIL:"Oil & gas",MIN:"Mining",ELE:"Electric utilities",WAT:"Water",TEL:"Telecom",MED:"Media",CON:"Construction",RE:"Real estate",BNK:"Banking",INS:"Insurance",FIN:"Finance",HPRO:"Health professionals",HOSP:"Hospitals & nursing homes",HSVC:"Health services",PHRM:"Pharmaceuticals",LAW:"Lawyers & lobbyists",TRN:"Transportation",RET:"Retail",BUS:"General business",MFG:"Manufacturing",LOD:"Lodging & tourism",EDU:"Education",LAB:"Labor unions",GOV:"Government",ENV:"Environment",GUN:"Guns",SOC:"Social advocacy & services",CIV:"Liberal / civil rights",CRV:"Conservative",OTH:"Other",NA:"Not applicable",UNL:"Unlabeled"};
+const OTYPE={F:"Firm",I:"Institution",T:"Trade association",B:"Peak business association",P:"Professional association",U:"Union",A:"Citizen / cause group",S:"Service charity",R:"Religious body",K:"Think tank",C:"Coalition",N:"Association of institutions or governments",G:"Government unit",Q:"Party / PAC",L:"Lobbying firm",X:"Other",NA:"Individual or unparseable",UNL:"Unlabeled"};
 const STATE_NAMES={AZ:"Arizona",CA:"California",CO:"Colorado",CT:"Connecticut",FL:"Florida",IA:"Iowa",IL:"Illinois",KS:"Kansas",MA:"Massachusetts",MD:"Maryland",MO:"Missouri",MT:"Montana",NE:"Nebraska",NJ:"New Jersey",OH:"Ohio",OR:"Oregon",RI:"Rhode Island",SD:"South Dakota",TX:"Texas",WI:"Wisconsin",HI:"Hawaii",LA:"Louisiana",MI:"Michigan",ND:"North Dakota",NH:"New Hampshire",WA:"Washington"};
-const GROUPS=[["biz","Business & industry","--c1"],["gov","Government & education","--c2"],["adv","Advocacy & cause groups","--c3"],["hea","Health","--c4"],["lab","Labor","--c5"],["res","Energy & resources","--c6"],["fin","Finance & insurance","--c7"],["oth","Other / unlabelled","--neu"]];
+const GROUPS=[["biz","Business & industry","--c1"],["gov","Government & education","--c2"],["adv","Advocacy & cause groups","--c3"],["hea","Health","--c4"],["lab","Labor","--c5"],["res","Energy & resources","--c6"],["fin","Finance & insurance","--c7"],["oth","Other / unlabeled","--neu"]];
 const SG2GRP={BUS:"biz",MFG:"biz",RET:"biz",TRN:"biz",CON:"biz",RE:"biz",LOD:"biz",AGR:"biz",FOOD:"biz",ALC:"biz",TOB:"biz",CAN:"biz",GAM:"biz",TEL:"biz",MED:"biz",LAW:"biz",GOV:"gov",EDU:"gov",ENV:"adv",SOC:"adv",CIV:"adv",CRV:"adv",GUN:"adv",HPRO:"hea",HOSP:"hea",HSVC:"hea",PHRM:"hea",LAB:"lab",OIL:"res",MIN:"res",ELE:"res",WAT:"res",BNK:"fin",INS:"fin",FIN:"fin"};
 const OUTCOME={enacted:"Enacted",died:"Died",killed_committee:"Killed in committee",vetoed:"Vetoed",adopted_no_governor:"Adopted (no governor)"};
 // ---- topic icons: 24×24 single-line glyphs, square caps, drawn in currentColor
@@ -358,7 +358,7 @@ const CUR={state:D.meta.state,bill:D.meta.bill,org:D.meta.org},CACHE={};
 // data files are gzip-compressed JSON (<file>.json.gz), decompressed here; a host that already decompressed them also works
 async function getJSON(path){const r=await fetch(path+".gz",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);const buf=new Uint8Array(await r.arrayBuffer());
   const gz=buf[0]===0x1f&&buf[1]===0x8b,txt=gz?await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(buf);return JSON.parse(txt)}
-// bill and organisation pages are bundled per state into shards: data/<kind>/<ST>/<k>.json.gz, k = FNV-1a(id) mod (shard count)
+// bill and organization pages are bundled per state into shards: data/<kind>/<ST>/<k>.json.gz, k = FNV-1a(id) mod (shard count)
 const fnv=s=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(s)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h};
 const shardPath=(kind,id)=>{const st=String(id).slice(0,2),n=((D.meta.shards||{})[kind]||{})[st];if(!n)return null;return `data/${kind}/${st}/${fnv(String(id))%n}.json`};
 async function load(kind,id){const k=kind+"/"+id;if(CACHE[k])return CACHE[k];
@@ -384,7 +384,7 @@ async function route(){
     const want=decodeURIComponent(id||CUR[kind]||"");
     try{apply(kind,await load(kind,want),kind==="org"?await load("orgpos",want).catch(()=>[]):null);CUR[kind]=want}
     catch(e){document.querySelectorAll("section.view").forEach(x=>x.classList.remove("on"));const v=document.getElementById("v-"+kind);v.classList.add("on");
-      v.querySelector("h1").textContent="No page for this "+(kind==="org"?"organisation":kind);return}
+      v.querySelector("h1").textContent="No page for this "+(kind==="org"?"organization":kind);return}
     go(kind)}
   else{if(kind==="search")QS.q=decodeURIComponent(id||QS.q||"");go(views.includes(kind)?kind:"overview")}
   scrollTo(0,0)}
@@ -432,7 +432,7 @@ function lines(el,series,{h=210}={}){ // series {name,color,dash,values:[{x,y}]}
   // each series' usual spacing: 2 for a legislature or record type that only appears every other year
   series.forEach(s=>{const v=s.values.map(d=>d.x).sort((a,b)=>a-b),df=v.slice(1).map((q,i)=>q-v[i]);s.step=df.length&&d3.median(df)>=2?2:1;s.has=new Set(v)});
   const covered=v=>series.some(s=>s.has.has(v)||(s.step===2&&s.has.has(v-1)&&s.has.has(v+1)));
-  // years no series covers: shaded and labelled, so a gap is never read as a zero
+  // years no series covers: shaded and labeled, so a gap is never read as a zero
   {const [a0,a1]=x.domain(),miss=d3.range(a0,a1+1).filter(v=>!covered(v));
    const runs=[];miss.forEach(v=>{const r=runs[runs.length-1];if(r&&v===r[1]+1)r[1]=v;else runs.push([v,v])});
    runs.forEach(([u,v])=>{const xa=Math.max(m.l,x(u-.5)),xb=Math.min(W-m.r,x(v+.5));
@@ -441,7 +441,7 @@ function lines(el,series,{h=210}={}){ // series {name,color,dash,values:[{x,y}]}
   series.forEach(s=>{const sv=s.values.slice().sort((p,q)=>p.x-q.x),out=[];
     sv.forEach((d,i)=>{if(i&&d.x-sv[i-1].x>s.step)out.push({x:d.x-1,y:null});out.push(d)});
     svg.append("path").attr("d",d3.line().defined(d=>d.y!=null).x(d=>x(d.x)).y(d=>y(d.y))(out)).attr("fill","none").attr("stroke",s.color).attr("stroke-width",2).attr("stroke-dasharray",s.dash||null);
-    // a year with no neighbour on either side would be invisible as a line: draw it as a short tick in the series' style
+    // a year with no neighbor on either side would be invisible as a line: draw it as a short tick in the series' style
     sv.forEach((d,i)=>{const pg=i===0||d.x-sv[i-1].x>s.step,ng=i===sv.length-1||sv[i+1].x-d.x>s.step;
       if(pg&&ng)svg.append("line").attr("x1",x(d.x)-6).attr("x2",x(d.x)+6).attr("y1",y(d.y)).attr("y2",y(d.y)).attr("stroke",s.color).attr("stroke-width",2.4)})});
   const xs=[...new Set(all.map(d=>d.x))].sort((a,b)=>a-b),cross=svg.append("line").attr("stroke",css("--text-3")).attr("y1",m.t).attr("y2",H-m.b).style("display","none");
@@ -482,13 +482,13 @@ function renderOverview(){
       g.append("line").attr("x1",m.l).attr("x2",W-m.r).attr("y1",base+.5).attr("y2",base+.5).attr("stroke","var(--faint)");
       years.forEach((y,i)=>{const r=cell.get(st+rt+y);if(!r)return;const h=Math.max(1,(rh-4)*r.org_positions/ymax);
       g.append("rect").attr("x",m.l+i*cw+1).attr("y",base-h).attr("width",Math.max(1,cw-2)).attr("height",h).attr("fill",paint(css("--seq4"),rt))
-        .on("mousemove",e=>showTip(e,`<div class="t">${STATE_NAMES[st]} ${y} · ${RTS.find(q=>q[0]===rt)[1].toLowerCase()}</div><div class="m">Organisation positions <b>${fmt(r.org_positions)}</b></div><div class="m">Organisations <b>${fmt(r.orgs)}</b> · bills <b>${fmt(r.bills)}</b></div>`)).on("mouseleave",hideTip)})});
+        .on("mousemove",e=>showTip(e,`<div class="t">${STATE_NAMES[st]} ${y} · ${RTS.find(q=>q[0]===rt)[1].toLowerCase()}</div><div class="m">Organization positions <b>${fmt(r.org_positions)}</b></div><div class="m">Organizations <b>${fmt(r.orgs)}</b> · bills <b>${fmt(r.bills)}</b></div>`)).on("mouseleave",hideTip)})});
     y0+=rs.length*rh+gap});
   document.getElementById("ov-topics").innerHTML=Object.keys(TOPIC).map(c=>`<div>${ticon(c,22)}${TOPIC[c]}</div>`).join("");
   const by=(st,rt)=>S.find(s=>s.state===st&&s.rt===rt);const ball=Object.fromEntries(D.bills_total.map(r=>[r.state,r.bills_all]));
   const span=r=>r?`${r.y0}–${r.y1}`:"";const n=r=>r?fmt(r.org_positions):"";
   document.getElementById("ov-table").innerHTML=`<tr><th></th>${RTS.map(([,l])=>`<th class="grp" colspan="2">${l}</th>`).join("")}<th class="grp" colspan="3">All records</th></tr>
-   <tr><th>State</th>${RTS.map(()=>`<th>Years</th><th class="n">Org. positions</th>`).join("")}<th class="n">Organisations</th><th class="n">Bills with a position</th><th class="n">All bills</th></tr>`+
+   <tr><th>State</th>${RTS.map(()=>`<th>Years</th><th class="n">Org. positions</th>`).join("")}<th class="n">Organizations</th><th class="n">Bills with a position</th><th class="n">All bills</th></tr>`+
    allS.slice().sort((a,b)=>b.org_positions-a.org_positions).map(s=>{
     return `<tr><td>${stateLink(s.state)}</td>${RTS.map(([rt])=>{const R=by(s.state,rt);return `<td class="nm">${span(R)}</td><td class="n">${n(R)}</td>`}).join("")}<td class="n">${fmt(s.orgs)}</td><td class="n">${fmt(s.bills)}</td><td class="n">${fmt(ball[s.state]||0)}</td></tr>`}).join("")+
    `<tr class="tot"><td>Total</td>${RTS.map(([rt])=>{const R=S.filter(s=>s.rt===rt);return `<td class="nm">${d3.min(R,s=>s.y0)}–${d3.max(R,s=>s.y1)}</td><td class="n">${fmt(d3.sum(R,s=>s.org_positions))}</td>`}).join("")}<td class="n">${fmt(d3.sum(allS,s=>s.orgs))}</td><td class="n">${fmt(d3.sum(allS,s=>s.bills))}</td><td class="n">${fmt(d3.sum(D.bills_total,r=>r.bills_all))}</td></tr>`;
@@ -509,7 +509,7 @@ async function drawMap(){
   const bins=[50e3,100e3,250e3,500e3,Infinity],labs=["<50k","50k–100k","100k–250k","250k–500k","500k+"],ramp=[css("--seq1"),css("--seq2"),css("--seq3"),css("--seq4"),css("--seq5")];
   const col=v=>ramp[bins.findIndex(b=>v<b)];
   const fillOf=st=>col(sel[st].org_positions); // record type is carried by the L / T / C labels, not by texture
-  document.getElementById("ov-mapleg").innerHTML=`<span>Organisation positions</span>`+labs.map((l,i)=>`<span>${swatch(ramp[i])}${l}</span>`).join("")+
+  document.getElementById("ov-mapleg").innerHTML=`<span>Organization positions</span>`+labs.map((l,i)=>`<span>${swatch(ramp[i])}${l}</span>`).join("")+
     `<span style="margin-left:14px"><b>L</b>&nbsp;lobbying disclosures</span><span><b>T</b>&nbsp;hearing testimony</span><span><b>C</b>&nbsp;committee analyses</span>`;
   const host=document.getElementById("ov-map"),W=Math.min(width("ov-map"),850),H=W*610/1010;
   const svg=d3.select(host).html("").append("svg").attr("width",W).attr("height",H).attr("viewBox","0 0 1010 610");
@@ -519,14 +519,14 @@ async function drawMap(){
     .attr("class",d=>byFips[d.id]&&sel[byFips[d.id]]?"clk":null)
     .on("click",(e,d)=>{const st=byFips[d.id];if(st&&sel[st])nav("state",st)})
     .on("mousemove",(e,d)=>{const st=byFips[d.id];if(!st||!sel[st])return hideTip();const s=sel[st];
-      showTip(e,`<div class="t">${STATE_NAMES[st]}</div><div class="m">${reg(st).map(r=>RTSHORT[r]).join(" + ")} · ${s.y0}–${s.y1}</div><div class="m">Organisation positions <b>${fmt(s.org_positions)}</b></div><div class="m">Organisations <b>${fmt(s.orgs)}</b> · bills <b>${fmt(s.bills)}</b></div>`)})
+      showTip(e,`<div class="t">${STATE_NAMES[st]}</div><div class="m">${reg(st).map(r=>RTSHORT[r]).join(" + ")} · ${s.y0}–${s.y1}</div><div class="m">Organization positions <b>${fmt(s.org_positions)}</b></div><div class="m">Organizations <b>${fmt(s.orgs)}</b> · bills <b>${fmt(s.bills)}</b></div>`)})
     .on("mouseleave",hideTip);
   // small northeastern states: labels stacked at the right in north-to-south order, so leader lines never cross
   const small=["MA","RI","CT","NJ","MD"].filter(st=>sel[st]);
   const cen=Object.fromEntries(feats.filter(d=>byFips[d.id]).map(d=>[byFips[d.id],path.centroid(d)]));
   const order=small.slice().sort((a,b)=>cen[a][1]-cen[b][1]),LX=945,y0=Math.min(...order.map(st=>cen[st][1]))-10;
   const lpos=Object.fromEntries(order.map((st,i)=>[st,[LX,y0-6+i*36]]));
-  // labels on a state are black or white, whichever contrasts with that state's fill; labels off the map use the text colour
+  // labels on a state are black or white, whichever contrasts with that state's fill; labels off the map use the text color
   const ink=c=>{const {r,g,b}=d3.rgb(c),f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4,L=.2126*f(r)+.7152*f(g)+.0722*f(b);return L>.179?"#000":"#fff"};
   const label=(st,tx,ty,anchor,color)=>{const t=svg.append("text").attr("x",tx).attr("y",ty).attr("text-anchor",anchor).style("font-size","15px").style("fill",color).style("pointer-events","none");
     t.append("tspan").attr("x",tx).style("font-weight",600).text(st);
@@ -547,7 +547,7 @@ function renderState(){
   stanceLegend("st-leg1");
   const keys=["support","amend","neutral","oppose","unlisted"],yx=d3.extent(D.st_year_sg,r=>r.yr),xdom=d3.range(yx[0],yx[1]+1);
   smallMultiples("st-years",(host,rt)=>stackedBars(host,D.st_year_sg.filter(r=>r.rt===rt).map(r=>({x:r.yr,k:r.sg,v:r.n})),keys,sgColor,rt,{xdom}));
-  // organisations active per year: bars side by side per record type (solid lobbying, hatched testimony, dotted committee analyses)
+  // organizations active per year: bars side by side per record type (solid lobbying, hatched testimony, dotted committee analyses)
   {const el="st-orgs",rl=rtList(),rows=D.state_year.filter(r=>r.state===ST&&rl.some(q=>q[0]===r.rt));
    const host=d3.select("#"+el).html("");
    host.append("div").attr("class","legend").html(rl.map(([rt,l])=>`<span>${swatch(css("--seq4"),rt)}${l}</span>`).join(""));
@@ -557,7 +557,7 @@ function renderState(){
    const svg=host.append("svg").attr("width",W).attr("height",H),ev=Math.ceil(xs.length/9);
    axes(svg,x,y,W,H,m,{xticks:xs.filter((d,i)=>i%ev===0)});
    svg.append("g").selectAll("rect").data(rows).join("rect").attr("x",d=>x(d.yr)+xi(d.rt)).attr("width",xi.bandwidth()).attr("y",d=>y(d.orgs)).attr("height",d=>H-m.b-y(d.orgs)).attr("fill",d=>paint(css("--seq4"),d.rt))
-     .on("mousemove",(e,d)=>showTip(e,`<div class="t">${d.yr} · ${RTSHORT[d.rt].toLowerCase()}</div><div class="m">Organisations <b>${fmt(d.orgs)}</b></div>`)).on("mouseleave",hideTip)}
+     .on("mousemove",(e,d)=>showTip(e,`<div class="t">${d.yr} · ${RTSHORT[d.rt].toLowerCase()}</div><div class="m">Organizations <b>${fmt(d.orgs)}</b></div>`)).on("mouseleave",hideTip)}
   const sy=D.st_stage.filter(r=>r.bills>50);
   lines("st-stage",[["Introduced","bills","--c1"],["Heard","heard","--c3"],["Passed one chamber","passed_one","--c7"],["Enacted","enacted","--c2"]].map(([n,k,c])=>({name:n,color:css(c),values:sy.map(r=>({x:r.yr,y:r[k]||0}))})),{r:128});
   legend("st-leg3",[["Support",css("--sup")],["Oppose",css("--opp")],["Other stances",css("--neu")],["Lobbying",css("--text-2"),"lobbying"],["Testimony",css("--text-2"),"testimony"]]);
@@ -575,9 +575,9 @@ function renderState(){
   document.getElementById("st-topics").innerHTML=`<tr><th>Topic</th><th class="n">Bills</th><th class="n">Contested</th><th class="n">Enacted</th></tr>`+
     D.st_topic.map(t=>`<tr><td>${topicTag(t.topic)}</td><td class="n">${fmt(t.bills)}</td><td class="n">${pct(t.contested/t.bills)}</td><td class="n">${pct(t.enacted/t.bills)}</td></tr>`).join("");
   const top=D.st_top_orgs.filter(o=>o.rt===RT),lk=(id,rt)=>D.st_top_orgs.find(o=>o.id===id&&o.rt===rt);
-  document.getElementById("st-toporgs").innerHTML=`<tr><th>Organisation</th><th>Sector</th>${AVAIL.map(rt=>`<th class="n">Bills · ${RTSHORT[rt].toLowerCase()}</th>`).join("")}</tr>`+
+  document.getElementById("st-toporgs").innerHTML=`<tr><th>Organization</th><th>Sector</th>${AVAIL.map(rt=>`<th class="n">Bills · ${RTSHORT[rt].toLowerCase()}</th>`).join("")}</tr>`+
     top.map(o=>`<tr><td>${orgLink(o.id,o.name)}</td><td>${SECTOR[o.sector]||o.sector}</td>${AVAIL.map(rt=>`<td class="n">${lk(o.id,rt)?fmt(lk(o.id,rt).bills):"·"}</td>`).join("")}</tr>`).join("");
-  document.getElementById("st-topbills").innerHTML=`<tr><th>Bill</th><th>Title</th><th>Topic</th><th>Outcome</th><th class="n">Organisations</th><th class="n">Support</th><th class="n">Oppose</th></tr>`+
+  document.getElementById("st-topbills").innerHTML=`<tr><th>Bill</th><th>Title</th><th>Topic</th><th>Outcome</th><th class="n">Organizations</th><th class="n">Support</th><th class="n">Oppose</th></tr>`+
     D.st_top_bills.map(b=>`<tr><td class="nm">${billLink(b)}${lsLink(b)}</td><td>${esc(b.title)}</td><td>${topicTag(b.topic)}</td><td>${outcomeTag(b.outcome)}</td><td class="n">${fmt(b.orgs)}</td><td class="n">${fmt(b.sup)}</td><td class="n">${fmt(b.opp)}</td></tr>`).join("");
   drawCoalitions();drawBrush();drawHeat();
 }
@@ -600,7 +600,7 @@ function renderBill(){
    <h3>Committees</h3>${comms.length?"":'<div class="muted">–</div>'}${comms.map(c=>`<div>${esc(c.n)} <span class="muted">${d3.timeFormat("%b %-d")(parseD(c.d))}</span></div>`).join("")}
    <h3>Party control</h3><div>Governor ${party(B.governor_party)}<br>House ${party(B.house_majority)} · Senate ${party(B.senate_majority)}</div>
    ${B.individuals.length?`<h3>Individuals on record</h3><div>${B.individuals.map(r=>`${sgName(r.sg)} ${fmt(r.n)}`).join(" · ")}</div>`:""}
-   ${noStance.length?`<h3>Organisations with no stance recorded</h3><div>${[...d3.rollup(noStance,v=>v.length,p=>p.rt)].map(([rt,k])=>`${RTSHORT[rt]} ${fmt(k)}`).join(" · ")}</div>`:""}
+   ${noStance.length?`<h3>Organizations with no stance recorded</h3><div>${[...d3.rollup(noStance,v=>v.length,p=>p.rt)].map(([rt,k])=>`${RTSHORT[rt]} ${fmt(k)}`).join(" · ")}</div>`:""}
    <h3>Sources</h3><div>${B.url?`<a href="${B.url}" target="_blank" rel="noopener">LegiScan</a> · `:""}${[...new Set(B.positions.map(p=>p.rt))].map(r=>RTSHORT[r].toLowerCase()).join(" · ")}</div>
 `;
   // ---- timeline
@@ -649,7 +649,7 @@ function renderBill(){
    if(h){g.html(oicon(h===vet?"vetoed":"enacted",16).replace(/^<svg /,'<svg x="-8" y="-8" '));g.on("mousemove",tipA(h)).on("mouseleave",hideTip)}
    else g.append("circle").attr("r",7.5).attr("fill","none").attr("stroke",css("--faint")).attr("stroke-width",1.4)
      .on("mousemove",e=>showTip(e,`<div class="t">Governor</div><div class="m">${toGov?esc(toGov.action):B.outcome==="enacted"?"No governor action in LegiScan":"Did not reach the governor"}</div>`)).on("mouseleave",hideTip)}
-  // votes: yes above the line, no below, on one scale for the bill; committee votes lighter; voice votes (0–0) as a grey tick
+  // votes: yes above the line, no below, on one scale for the bill; committee votes lighter; voice votes (0–0) as a gray tick
   const vmax=d3.max(B.rollcalls,r=>Math.max(r.yea,r.nay))||1,vy=d3.scaleLinear().domain([0,vmax]).range([0,VH]);
   svg.append("line").attr("x1",m.l).attr("x2",W-m.r).attr("y1",yVote).attr("y2",yVote).attr("stroke",css("--text-3"));
   d3.group(B.rollcalls,r=>r.date).forEach((rs,dt)=>{const bw=Math.max(2,Math.min(8,56/rs.length)),x0=x(parseD(dt))-rs.length*bw/2;
@@ -677,7 +677,7 @@ function renderBill(){
   for(let i=0;i<240;i++){sim.tick();P.forEach(p=>{p.y=Math.max(p.lo,Math.min(p.hi,p.y));if(p.strip)p.x=Math.max(96+r+1,Math.min(96+strip-r,p.x))})}
   svg.append("g").selectAll("circle").data(P).join("circle").attr("class",d=>hasPage("org",d.id)?"clk":null).on("click",(e,d)=>nav("org",d.id)).attr("cx",d=>d.x).attr("cy",d=>d.y).attr("r",r)
     .attr("fill",d=>d.rt==="lobbying"?grpColor(grpOf(d.sector)):css("--bg")).attr("stroke",d=>d.rt==="lobbying"?"none":grpColor(grpOf(d.sector))).attr("stroke-width",1.8)
-    .on("mousemove",(e,d)=>showTip(e,`<div class="t">${esc(title(d.name))}</div>${composite(d)?'<div class="m"><b>Several organisations in one witness record</b></div>':""}<div class="m">${SECTOR[d.sector]||d.sector} · ${OTYPE[d.otype]||d.otype}</div><div class="m">${d.rt==="lobbying"?"Lobbying disclosure":"Hearing testimony"} · ${sgName(d.sg)}${d.n_sg>1?" (stance changed)":""}</div><div class="m">${d.nodate?"No date in the source":d.coarse?"Dated to the year only":(d.rt==="lobbying"?"First disclosed ":"Testified ")+d3.timeFormat("%b %-d")(d.d)} · ${d.n_rows} record${d.n_rows>1?"s":""}</div>`)).on("mouseleave",hideTip);
+    .on("mousemove",(e,d)=>showTip(e,`<div class="t">${esc(title(d.name))}</div>${composite(d)?'<div class="m"><b>Several organizations in one witness record</b></div>':""}<div class="m">${SECTOR[d.sector]||d.sector} · ${OTYPE[d.otype]||d.otype}</div><div class="m">${d.rt==="lobbying"?"Lobbying disclosure":"Hearing testimony"} · ${sgName(d.sg)}${d.n_sg>1?" (stance changed)":""}</div><div class="m">${d.nodate?"No date in the source":d.coarse?"Dated to the year only":(d.rt==="lobbying"?"First disclosed ":"Testified ")+d3.timeFormat("%b %-d")(d.d)} · ${d.n_rows} record${d.n_rows>1?"s":""}</div>`)).on("mouseleave",hideTip);
   legend("b-leg",GROUPS.map(g=>[g[1],css(g[2])]));
   document.getElementById("b-leg").insertAdjacentHTML("beforeend",`<span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4.5" fill="${css("--text-2")}"/></svg>Lobbying</span><span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4" fill="none" stroke="${css("--text-2")}" stroke-width="1.8"/></svg>Testimony</span><span><svg width="14" height="11" style="vertical-align:-1px;margin-right:5px"><rect width="14" height="11" fill="${css("--grid")}"/></svg>Hearing day</span><span><svg width="10" height="10" style="vertical-align:-1px;margin-right:5px"><rect width="8" height="8" fill="${css("--text")}"/></svg>Action</span><span>${swatch(css("--sup"))}Yes vote</span><span>${swatch(css("--opp"))}No vote</span><span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><rect width="11" height="11" fill="${css("--sup")}" opacity=".45"/></svg>Committee vote</span><span><img src="chorus_feather.png" alt="" class="feather" style="height:13px;vertical-align:-2px;margin-right:5px">Governor: ${oicon("enacted",11)} signed ${oicon("vetoed",11)} vetoed</span>`);
   // ---- cumulative: one panel per record type
@@ -696,7 +696,7 @@ function renderBill(){
       s2.append("path").attr("d",d3.line().curve(d3.curveStepAfter).x(q=>xc(q.d)).y(q=>yc(q.c))(v)).attr("fill","none").attr("stroke",sgColor(s.k)).attr("stroke-width",2).attr("stroke-dasharray",rt==="testimony"?"5 3":null);
       s2.append("text").attr("x",Wc-mc.r+5).attr("y",yc(s.v.length)+(s.k==="oppose"?12:0)).style("fill","var(--text)").text(`${sgName(s.k)} ${s.v.length}`)})});
   // ---- sides
-  document.getElementById("b-leg3").innerHTML=`<span><b>L</b>&nbsp;lobbying disclosure</span><span><b>T</b>&nbsp;hearing testimony</span><span>* several organisations in one witness record</span>`;
+  document.getElementById("b-leg3").innerHTML=`<span><b>L</b>&nbsp;lobbying disclosure</span><span><b>T</b>&nbsp;hearing testimony</span><span>* several organizations in one witness record</span>`;
   const side=k=>{const ents=d3.rollups(P.filter(p=>p.sg===k),v=>({id:v[0].id,name:v[0].name,joint:v[0].joint,sector:v[0].sector,rts:[...new Set(v.map(p=>p.rt))].sort()}),p=>p.id).map(d=>d[1]);
     const g=d3.group(ents,p=>grpOf(p.sector));
     return `<div><h2>${swatch(sgColor(k))}${sgName(k)} · ${ents.length}</h2>`+GROUPS.filter(G=>g.has(G[0])).map(G=>`<div class="sectgrp"><span>${swatch(css(G[2]))}${G[1]} (${g.get(G[0]).length})</span><div>${g.get(G[0]).map(p=>`<span class="nm">${orgLink(p.id,p.name,title(p.name).slice(0,60))}${composite(p)?"*":""} <b class="muted">${p.rts.map(r=>r[0].toUpperCase()).join("")}</b></span>`).join(" · ")}</div></div>`).join("")+`</div>`};
@@ -752,13 +752,13 @@ function renderOrg(){
      .attr("fill",d=>RT==="testimony"?css("--bg"):grpColor(grpOf(d.sector))).attr("stroke",d=>RT==="testimony"?grpColor(grpOf(d.sector)):"none").attr("stroke-width",1.8)
      .on("mousemove",(e,d)=>showTip(e,`<div class="t">${esc(title(d.name))}</div><div class="m">${SECTOR[d.sector]||d.sector}</div><div class="m">Same side <b>${d.same}</b> · opposite <b>${d.opp}</b> (${rtWord(RT)})</div>`)).on("mouseleave",hideTip);}
   const row=p=>`<tr><td>${orgLink(p.id,p.name)}</td><td>${SECTOR[p.sector]||p.sector}</td><td class="n">${p.same}</td><td class="n">${p.opp}</td></tr>`;
-  const hdr=`<tr><th>Organisation</th><th>Sector</th><th class="n">Same side</th><th class="n">Opposite</th></tr>`;
+  const hdr=`<tr><th>Organization</th><th>Sector</th><th class="n">Same side</th><th class="n">Opposite</th></tr>`;
   // allies ranked by net agreement (bills on the same side minus bills on opposite sides); opponents by the reverse
   const none=`<tr><td class="muted" colspan="4">None</td></tr>`,al=Pp.filter(p=>p.same>p.opp).sort((a,b)=>(b.same-b.opp)-(a.same-a.opp)).slice(0,10),op=Pp.filter(p=>p.opp>p.same).sort((a,b)=>(b.opp-b.same)-(a.opp-a.same)).slice(0,10);
   document.getElementById("o-allies").innerHTML=hdr+(al.length?al.map(row).join(""):none);
   document.getElementById("o-opps").innerHTML=hdr+(op.length?op.map(row).join(""):none);
   const so=D.org_similar.filter(r=>r.rt===RT);
-  document.getElementById("o-similar").innerHTML=so.length?`<tr><th>Organisation</th><th>Sector</th><th class="n">Similarity</th><th class="n">Shared bills</th></tr>`+
+  document.getElementById("o-similar").innerHTML=so.length?`<tr><th>Organization</th><th>Sector</th><th class="n">Similarity</th><th class="n">Shared bills</th></tr>`+
     so.map(r=>`<tr><td>${orgLink(r.id,r.name)}</td><td>${SECTOR[r.sector]||r.sector}</td><td class="n">${d3.format(".2f")(r.score)}</td><td class="n">${r.shared||"–"}</td></tr>`).join("")
     :`<tr><td class="muted">Too few positions to compare</td></tr>`;
   drawPositions();
@@ -853,7 +853,7 @@ function drawHeat(){
         .on("mousemove",e=>showTip(e,`<div class="t">${SECTOR[s]} on ${TOPIC[t]}</div><div class="m">Support <b>${fmt(v.sup)}</b> · oppose <b>${fmt(v.opp)}</b> · all <b>${fmt(v.n)}</b></div><div class="m">${rtWord(RT)}, ${SC.y0}–${SC.y1}</div>`)).on("mouseleave",hideTip)})});
 }
 
-// ---------------------------------------------------------------- SEARCH (organisations, including every name a merged organisation was recorded under)
+// ---------------------------------------------------------------- SEARCH (organizations, including every name a merged organization was recorded under)
 const QS={q:"",st:"",idx:{}};
 const norm=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim();
 async function searchIndex(st){if(!QS.idx[st])QS.idx[st]=getJSON(`data/search/${st}.json`).then(rows=>rows.map(r=>({id:r[0],name:r[1],n:r[2],nl:r[3],nt:r[4],nc:r[5],other:r[6]||[],st,
@@ -876,8 +876,8 @@ async function runSearch(){
     if(best>=0)hits.push({...e,score:best,via:e.other.filter(o=>{const k=norm(o);return toks.every(t=>k.includes(t))})})}));
   hits.sort((a,b)=>b.score-a.score||b.n-a.n);
   const top=hits.slice(0,150),cnt=v=>v?fmt(v):"·";
-  facts.innerHTML=`<b>${fmt(hits.length)}</b> organisation${hits.length===1?"":"s"}${hits.length>top.length?`, first ${top.length} shown`:""}`;
-  res.innerHTML=top.length?`<tr><th>Organisation</th><th>State</th><th class="n">Lobbying</th><th class="n">Testimony</th><th class="n">Committee analyses</th><th class="n">Names on record</th><th>Matching other names</th></tr>`+
+  facts.innerHTML=`<b>${fmt(hits.length)}</b> organization${hits.length===1?"":"s"}${hits.length>top.length?`, first ${top.length} shown`:""}`;
+  res.innerHTML=top.length?`<tr><th>Organization</th><th>State</th><th class="n">Lobbying</th><th class="n">Testimony</th><th class="n">Committee analyses</th><th class="n">Names on record</th><th>Matching other names</th></tr>`+
     top.map(e=>`<tr><td>${orgLink(e.id,e.name)}</td><td>${STATE_NAMES[e.st]}</td><td class="n">${cnt(e.nl)}</td><td class="n">${cnt(e.nt)}</td><td class="n">${cnt(e.nc)}</td><td class="n">${e.other.length+1}</td><td>${e.via.slice(0,3).map(esc).join(" · ")}${e.via.length>3?` · +${e.via.length-3}`:""}</td></tr>`).join(""):""}
 
 headerSwatches();route();
