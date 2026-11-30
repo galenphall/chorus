@@ -199,6 +199,7 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
     <div class="block">
       <div class="legend" id="b-leg"></div>
       <div id="b-timeline"></div>
+      <p class="disclaimer" id="b-datenote" style="margin-top:6px"></p>
       <h2 style="margin-top:22px">Organizations on record, cumulative</h2>
       <div class="legend" id="b-leg2"></div>
       <div class="grid g2" id="b-cum"></div>
@@ -583,6 +584,10 @@ function renderState(){
 }
 
 // ---------------------------------------------------------------- BILL
+// where a state's lobbying dates are not the dates the lobbying happened (source: v3.0 timing notes)
+const LOBBY_DATE_NOTE={
+  NE:"Nebraska lobbying dates are the dates lobbyists filed their reports, which come after the session. They do not show when the lobbying happened.",
+  MT:"Montana lobbying dates are report dates: the position existed by that date, but may have started up to about six weeks earlier."};
 function renderBill(){
   const B=D.bill,recBy=rt=>B.records_by_rt.find(r=>r.rt===rt)||{n:0,n_dates:0};
   const isCoarse=p=>p.rt==="lobbying"&&/-01-01$/.test(p.first_date)&&/-12-31$/.test(p.last_date);
@@ -603,6 +608,8 @@ function renderBill(){
    ${noStance.length?`<h3>Organizations with no stance recorded</h3><div>${[...d3.rollup(noStance,v=>v.length,p=>p.rt)].map(([rt,k])=>`${RTSHORT[rt]} ${fmt(k)}`).join(" · ")}</div>`:""}
    <h3>Sources</h3><div>${B.url?`<a href="${B.url}" target="_blank" rel="noopener">LegiScan</a> · `:""}${[...new Set(B.positions.map(p=>p.rt))].map(r=>RTSHORT[r].toLowerCase()).join(" · ")}</div>
 `;
+  {const n=LOBBY_DATE_NOTE[B.id.slice(0,2)],show=n&&B.positions.some(p=>p.rt==="lobbying")&&(RT==="all"||RT==="lobbying"),el=document.getElementById("b-datenote");
+   el.textContent=show?n:"";el.style.display=show?"":"none"}
   // ---- timeline
   // the left strip holds year-only and undated records; it widens to fit them (each dot needs about 10 x 10 px in a 46 px row),
   // up to 45% of the width (all of a Hawaii or New Jersey bill's records sit here)
