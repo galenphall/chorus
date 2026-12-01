@@ -233,10 +233,10 @@ td.strip{padding:2px 8px;line-height:0}
   <div class="rtslot"></div>
   <div id="od-state">
     <div class="block"><h2>Most active organizations</h2><div class="legend" id="od-leg1"></div><div id="od-top"></div></div>
-    <div class="block"><h2>Sectors and industries</h2><div class="legend" id="od-leg2"></div><div id="od-tree"></div></div>
+    <div class="block"><h2>Sectors and industries</h2><div class="ctl" id="od-zoomctl"></div><div class="legend" id="od-leg2"></div><div id="od-tree"></div></div>
     <div class="block" id="od-dir"><h2>All organizations</h2>
       <div class="qbox"><label>Name <input id="od-q" type="search" autocomplete="off" spellcheck="false"></label>
-        <label>Sector <select id="od-sec"></select></label><label>Type <select id="od-typ"></select></label></div>
+        <label>Sector <select id="od-sec"></select></label><label>Industry <select id="od-ind"></select></label><label>Type <select id="od-typ"></select></label></div>
       <p class="facts" id="od-count" style="margin-top:10px"></p>
       <table id="od-table"></table><div class="ctl" style="margin-top:6px"><button class="linkbtn" id="od-more"></button></div></div>
   </div>
@@ -407,7 +407,8 @@ const tip=document.getElementById("tip");
 function showTip(e,html){tip.innerHTML=html;tip.style.display="block";const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+"px";tip.style.top=y+"px"}
 function hideTip(){tip.style.display="none"}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const title=s=>{s=String(s||"");return s===s.toUpperCase()?s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Of|And|For|The|In|On)\b/g,m=>m.toLowerCase()):s};
+// all-capitals names to title case: endings after an apostrophe lowercase ("Women's", "O'Brien"); small words lowercase; known acronyms kept
+const title=s=>{s=String(s||"");return s===s.toUpperCase()?s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/['’](S|T|D|Ll|Re|Ve)\b/g,m=>m.toLowerCase()).replace(/\b(Of|And|For|The|In|On)\b/g,m=>m.toLowerCase()).replace(/\b(Tv|Hmos?|Pac|Llc|Afl|Cio|Aarp|Aclu|Naacp|Nra|Seiu|Afscme|Ymca|Ywca|Ibew|Uaw|Nea|Aft|Usa)\b/g,m=>m.toUpperCase()):s};   // one line (code/test_site.mjs copies it)
 const composite=p=>!!(p&&p.joint);
 function legend(el,items){document.getElementById(el).innerHTML=items.map(([l,c,rt])=>`<span>${swatch(c,rt)}${l}</span>`).join("")}
 const stanceLegend=el=>legend(el,SGS.map(([k,l,c])=>[l,css(c)]));
@@ -459,11 +460,11 @@ function apply(kind,j,extra){
 const regimesOf=st=>(D.states.find(s=>s.state===st&&s.rt==="all")||{regimes:[]}).regimes;
 async function route(){
   // only the state carries from page to page: every other selection starts fresh on each page
-  RT="all";OM.open=false;OD.natAll=false;OD.f={q:"",sec:"",typ:""};OD.shown=100;BL.f={q:"",tp:"",out:"",yr:""};BL.shown=100;SC.st=null;
+  RT="all";OM.open=false;OD.natAll=false;OD.zoom=null;OD.f={q:"",sec:"",ind:"",typ:""};OD.shown=100;BL.f={q:"",tp:"",out:"",yr:""};BL.shown=100;SC.st=null;
   const [kind,id,id2]=(location.hash.slice(1)||"overview").split("/");
   if(kind==="orgs"){
     const st=PAGE_STATES.includes(id)?id:"";
-    try{if(st){if(OD.st!==st){OD.rows=await getJSON(`data/orgdir/${st}.json`);OD.f={q:"",sec:"",typ:""};OD.shown=100}}else if(!OD.all)OD.all=await getJSON("data/orgdir/all.json")}
+    try{if(st){if(OD.st!==st){OD.zoom=null;OD.rows=await getJSON(`data/orgdir/${st}.json`);OD.f={q:"",sec:"",ind:"",typ:""};OD.shown=100}}else if(!OD.all)OD.all=await getJSON("data/orgdir/all.json")}
     catch(e){document.querySelectorAll("section.view").forEach(x=>x.classList.remove("on"));const v=document.getElementById("v-orgs");v.classList.add("on");v.querySelector("h1").textContent="No organizations page";return}
     OD.st=st;go("orgs");scrollTo(0,0);return}
   if(kind==="topic"){location.replace(topicHref(id,PAGE_STATES.includes(id2)?id2:""));return}   // old topic addresses
@@ -982,9 +983,9 @@ function drawHeat(){
 
 // ---------------------------------------------------------------- ORGANIZATIONS (#orgs all states; #orgs/<ST> one state)
 // directory row: [id, name, sector, otype, industry, y0, y1, then bills, supported, opposed for all / lobbying / testimony / committee analyses]
-const OD={st:null,rows:null,all:null,f:{q:"",sec:"",typ:""},shown:100,natAll:false};
+const OD={st:null,rows:null,all:null,f:{q:"",sec:"",ind:"",typ:""},shown:100,natAll:false,zoom:null};
 const RTI={all:0,lobbying:1,testimony:2,committee_analysis:3};
-const odB=(r,rt)=>r[7+3*RTI[rt]],odS=(r,rt)=>r[8+3*RTI[rt]],odO=(r,rt)=>r[9+3*RTI[rt]];
+const odN=(r,rt)=>r[19+RTI[rt]],odB=(r,rt)=>r[7+3*RTI[rt]],odS=(r,rt)=>r[8+3*RTI[rt]],odO=(r,rt)=>r[9+3*RTI[rt]];
 const BINS=[10,50,200,1000],RAMP=["#d3ecf8","#7cc6ea","#2497d3","#2661aa","#273b92"],rampOf=(v,bins=BINS)=>RAMP[bins.filter(b=>v>=b).length];
 function renderOrgs(){
   const st=OD.st;document.getElementById("od-state").style.display=st?"":"none";document.getElementById("od-all").style.display=st?"none":"";
@@ -1005,43 +1006,69 @@ function renderOrgsState(){
        if(n)g.append("text").attr("x",x(n)+5).attr("y",y+3+k*bh+bh-1).style("font-size","10px").text(fmt(n))});
      g.append("rect").attr("x",m.l).attr("y",y).attr("width",W-m.l).attr("height",rh).attr("fill","transparent").attr("class","clk").on("click",()=>nav("org",r[0]))
        .on("mousemove",e=>showTip(e,`<div class="t">${esc(nm)}</div><div class="m">${SECTOR[r[2]]||r[2]} · ${r[5]}–${r[6]}</div>`+rl.map(([rt,l])=>`<div class="m">${l}: <b>${fmt(odB(r,rt))}</b> bills, support ${fmt(odS(r,rt))}, oppose ${fmt(odO(r,rt))}</div>`).join(""))).on("mouseleave",hideTip)})}
-  // treemaps: one per record type, sector > industry, box size = organizations active in that record type;
-  // solid fills (each chart shows one record type, named in its title); organizations without a sector label left out, counted in the title
-  {legend("od-leg2",GROUPS.filter(g=>g[0]!=="oth").map(g=>[g[1],css(g[2])]));
-   document.getElementById("od-leg2").insertAdjacentHTML("beforeend",`<span>box size = organizations</span>`);
-   const host=document.getElementById("od-tree");host.innerHTML="";host.className=rl.length>1?"grid g2":"";
-   const ink=c=>{const {r,g,b}=d3.rgb(c);return (r*299+g*587+b*114)/1000>150?"#000":"#fff"};
-   rl.forEach(([rt,lab])=>{const Rr=OD.rows.filter(r=>odB(r,rt)>0),L=Rr.filter(r=>!["UNL","NA"].includes(r[2])),unl=Rr.length-L.length;
-    const panel=document.createElement("div");panel.innerHTML=`<div class="panel-t">${lab} <span class="muted" style="font-weight:400">· ${fmt(L.length)} organizations; ${fmt(unl)} without a sector not shown</span></div>`;host.appendChild(panel);
-    const ind=d3.rollups(L,v=>({n:v.length,b:d3.sum(v,r=>odB(r,rt))}),r=>r[2],r=>r[4]?title(r[4]):"Industry not recorded");
-    const root=d3.hierarchy({children:ind.map(([s,is])=>({s,children:is.map(([nm,o])=>({s,nm,...o}))}))}).sum(d=>d.n||0).sort((a,b)=>b.value-a.value);
-    const W=Math.max(260,panel.clientWidth||600),H=Math.round(Math.max(300,Math.min(560,W*(rl.length>1?.8:.55))));
-    d3.treemap().size([W,H]).paddingOuter(2).paddingTop(17).paddingInner(1).round(true)(root);
-    const svg=d3.select(panel).append("svg").attr("width",W).attr("height",H);
-    const sec=svg.append("g").selectAll("g").data(root.children||[]).join("g");
-    sec.append("rect").attr("x",d=>d.x0).attr("y",d=>d.y0).attr("width",d=>d.x1-d.x0).attr("height",d=>d.y1-d.y0).attr("fill","none").attr("stroke",css("--text-3"));
-    sec.filter(d=>d.x1-d.x0>50).append("text").attr("x",d=>d.x0+4).attr("y",d=>d.y0+12).style("font-weight",600).style("fill","var(--text)")
-      .text(d=>{const t=`${SECTOR[d.data.s]||d.data.s} ${fmt(d.value)}`,mx=Math.floor((d.x1-d.x0-8)/6.5);return t.length>mx?t.slice(0,mx-1)+"…":t});
-    const leaf=svg.append("g").selectAll("g").data(root.leaves()).join("g").attr("class","clk");
-    leaf.append("rect").attr("x",d=>d.x0).attr("y",d=>d.y0).attr("width",d=>Math.max(0,d.x1-d.x0)).attr("height",d=>Math.max(0,d.y1-d.y0))
-      .attr("fill",d=>grpColor(grpOf(d.data.s))).attr("opacity",.85);
-    leaf.filter(d=>d.x1-d.x0>46&&d.y1-d.y0>26).append("text").attr("x",d=>d.x0+4).attr("y",d=>d.y0+13).style("font-size","11px").style("fill",d=>ink(grpColor(grpOf(d.data.s))))
-      .each(function(d){const t=d3.select(this),mx=Math.floor((d.x1-d.x0-8)/5.6);t.append("tspan").text(d.data.nm.length>mx?d.data.nm.slice(0,mx-1)+"…":d.data.nm);
-        if(d.y1-d.y0>40)t.append("tspan").attr("x",d.x0+4).attr("dy",13).text(fmt(d.data.n))});
-    leaf.on("mousemove",(e,d)=>showTip(e,`<div class="t">${SECTOR[d.data.s]||d.data.s} › ${esc(d.data.nm)}</div><div class="m">${lab}: organizations <b>${fmt(d.data.n)}</b> · bills <b>${fmt(d.data.b)}</b></div>`)).on("mouseleave",hideTip)
-      .on("click",(e,d)=>{OD.f.sec=d.data.s;OD.shown=100;drawOrgDir();document.getElementById("od-dir").scrollIntoView({behavior:"smooth"})})})}
+  drawTrees();
   // directory filters
   const secs=[...new Set(OD.rows.map(r=>r[2]))].sort((a,b)=>(SECTOR[a]||a).localeCompare(SECTOR[b]||b)),typs=[...new Set(OD.rows.map(r=>r[3]))].sort((a,b)=>(OTYPE[a]||a).localeCompare(OTYPE[b]||b));
   const ss=document.getElementById("od-sec"),ts=document.getElementById("od-typ"),qi=document.getElementById("od-q");
   ss.innerHTML=`<option value="">All</option>`+secs.map(c=>`<option value="${c}">${SECTOR[c]||c}</option>`).join("");
   ts.innerHTML=`<option value="">All</option>`+typs.map(c=>`<option value="${c}">${OTYPE[c]||c}</option>`).join("");
   let t=null;qi.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{OD.f.q=qi.value;OD.shown=100;drawOrgDir()},200)};
-  ss.onchange=()=>{OD.f.sec=ss.value;OD.shown=100;drawOrgDir()};ts.onchange=()=>{OD.f.typ=ts.value;OD.shown=100;drawOrgDir()};
+  ss.onchange=()=>{OD.f.sec=ss.value;OD.f.ind="";OD.shown=100;drawOrgDir()};document.getElementById("od-ind").onchange=e=>{OD.f.ind=e.target.value;OD.shown=100;drawOrgDir()};ts.onchange=()=>{OD.f.typ=ts.value;OD.shown=100;drawOrgDir()};
   drawOrgDir()}
+const indName=k=>k==="~"?"Industry not recorded":title(k);
+// treemap click: list one sector (ind "") or one industry within it
+function orgDirTo(sec,ind,scroll=true){OD.f.sec=sec;OD.f.ind=ind;OD.shown=100;drawOrgDir();if(scroll)document.getElementById("od-dir").scrollIntoView({behavior:"smooth"})}
+// zoom the treemaps into one sector (both record-type panels together); the directory below follows
+function zoomTo(sec,ind){OD.zoom=sec;orgDirTo(sec,ind||"",false);drawTrees()}
+// treemaps, one per record type, solid fills (each names its record type). Full view: sector > industry, box size = organizations;
+// a sector's label band (or any of its industries) zooms in. Zoomed: industry > organization, box size = positions; organizations open their page.
+// Organizations without a sector label are left out (counted in the panel title).
+function drawTrees(){
+  const rl=rtList(),z=OD.zoom,host=document.getElementById("od-tree");host.innerHTML="";host.className=rl.length>1?"grid g2":"";
+  legend("od-leg2",GROUPS.filter(g=>g[0]!=="oth").map(g=>[g[1],css(g[2])]));
+  document.getElementById("od-leg2").insertAdjacentHTML("beforeend",`<span>box size = ${z?"positions":"organizations"}</span>`);
+  const zc=document.getElementById("od-zoomctl");
+  zc.innerHTML=z?`<button class="linkbtn" id="od-back">‹ All sectors</button><span style="font-weight:600;color:var(--text)">${SECTOR[z]||z}</span>`:"";
+  if(z)document.getElementById("od-back").onclick=()=>{OD.zoom=null;orgDirTo("","",false);drawTrees()};
+  const ink=c=>{const {r,g,b}=d3.rgb(c);return (r*299+g*587+b*114)/1000>150?"#000":"#fff"};
+  const cut=(t,w,cw)=>{const mx=Math.floor((w-8)/cw);return t.length>mx?t.slice(0,Math.max(1,mx-1))+"…":t};
+  rl.forEach(([rt,lab])=>{const Rr=OD.rows.filter(r=>odB(r,rt)>0),L=Rr.filter(r=>!["UNL","NA"].includes(r[2])),unl=Rr.length-L.length;
+    const Z=z?L.filter(r=>r[2]===z):null;
+    const panel=document.createElement("div");host.appendChild(panel);
+    panel.innerHTML=`<div class="panel-t">${lab} <span class="muted" style="font-weight:400">· ${z?`${fmt(Z.length)} organizations, ${fmt(d3.sum(Z,r=>odN(r,rt)))} positions`:`${fmt(L.length)} organizations; ${fmt(unl)} without a sector not shown`}</span></div>`;
+    if(z&&!Z.length){panel.insertAdjacentHTML("beforeend",`<p class="muted" style="font:14px 'Source Sans 3',sans-serif">None</p>`);return}
+    const W=Math.max(260,panel.clientWidth||600),H=Math.round(Math.max(300,Math.min(560,W*(rl.length>1?.8:.55))));
+    const root=z?d3.hierarchy({children:d3.rollups(Z,v=>v,r=>r[4]||"~").map(([k,v])=>({k,nm:indName(k),children:v.map(r=>({r,s:r[2],v:odN(r,rt)}))}))}).sum(d=>d.v||0)
+                :d3.hierarchy({children:d3.rollups(L,v=>({n:v.length,b:d3.sum(v,r=>odB(r,rt))}),r=>r[2],r=>r[4]||"~").map(([s,is])=>({s,children:is.map(([k,o])=>({s,k,nm:indName(k),v:o.n,...o}))}))}).sum(d=>d.v||0);
+    root.sort((a,b)=>b.value-a.value);
+    d3.treemap().size([W,H]).paddingOuter(2).paddingTop(17).paddingInner(1).round(true)(root);
+    const svg=d3.select(panel).append("svg").attr("width",W).attr("height",H);
+    // top-level groups: sectors (full view) or industries (zoomed), each with a clickable label band
+    const grp=svg.append("g").selectAll("g").data(root.children||[]).join("g");
+    grp.append("rect").attr("x",d=>d.x0).attr("y",d=>d.y0).attr("width",d=>d.x1-d.x0).attr("height",d=>d.y1-d.y0).attr("fill","none").attr("stroke",css("--text-3"));
+    grp.append("rect").attr("class","clk").attr("x",d=>d.x0).attr("y",d=>d.y0).attr("width",d=>d.x1-d.x0).attr("height",16).attr("fill","transparent")
+      .on("mousemove",(e,d)=>showTip(e,z?`<div class="t">${esc(d.data.nm)}</div><div class="m">${lab}: organizations <b>${fmt(d.children.length)}</b>, positions <b>${fmt(d.value)}</b></div>`
+                                         :`<div class="t">${SECTOR[d.data.s]||d.data.s}</div><div class="m">${lab}: organizations <b>${fmt(d.value)}</b></div>`)).on("mouseleave",hideTip)
+      .on("click",(e,d)=>z?orgDirTo(z,d.data.k):zoomTo(d.data.s,""));
+    grp.filter(d=>d.x1-d.x0>40).append("text").style("pointer-events","none").attr("x",d=>d.x0+4).attr("y",d=>d.y0+12).style("font-weight",600).style("fill","var(--text)")
+      .text(d=>cut(z?`${d.data.nm} ${fmt(d.children.length)}`:`${SECTOR[d.data.s]||d.data.s} ${fmt(d.value)}`,d.x1-d.x0,6.5));
+    // leaves: industries (full view) or organizations (zoomed)
+    const leaf=svg.append("g").selectAll("g").data(root.leaves()).join("g").attr("class","clk");
+    leaf.append("rect").attr("x",d=>d.x0).attr("y",d=>d.y0).attr("width",d=>Math.max(0,d.x1-d.x0)).attr("height",d=>Math.max(0,d.y1-d.y0))
+      .attr("fill",d=>grpColor(grpOf(d.data.s))).attr("opacity",.85);
+    leaf.filter(d=>d.x1-d.x0>(z?40:46)&&d.y1-d.y0>(z?16:26)).append("text").attr("x",d=>d.x0+4).attr("y",d=>d.y0+12).style("font-size","11px").style("fill",d=>ink(grpColor(grpOf(d.data.s))))
+      .each(function(d){const t=d3.select(this),w=d.x1-d.x0;t.append("tspan").text(cut(z?title(d.data.r[1]):d.data.nm,w,5.6));
+        if(d.y1-d.y0>(z?30:40))t.append("tspan").attr("x",d.x0+4).attr("dy",13).text(fmt(d.data.v))});
+    if(z)leaf.on("mousemove",(e,d)=>{const r=d.data.r;showTip(e,`<div class="t">${esc(title(r[1]))}</div><div class="m">${esc(indName(r[4]||"~"))} · ${OTYPE[r[3]]||r[3]}</div><div class="m">${lab}: positions <b>${fmt(odN(r,rt))}</b> on <b>${fmt(odB(r,rt))}</b> bills</div>`)})
+      .on("mouseleave",hideTip).on("click",(e,d)=>nav("org",d.data.r[0]));
+    else leaf.on("mousemove",(e,d)=>showTip(e,`<div class="t">${SECTOR[d.data.s]||d.data.s} › ${esc(d.data.nm)}</div><div class="m">${lab}: organizations <b>${fmt(d.data.n)}</b> · bills <b>${fmt(d.data.b)}</b></div>`))
+      .on("mouseleave",hideTip).on("click",(e,d)=>zoomTo(d.data.s,d.data.k))})}
 function drawOrgDir(){
   const f=OD.f,q=norm(f.q),toks=q.split(" ").filter(Boolean),av=AVAIL||RTS.map(r=>r[0]);
-  document.getElementById("od-sec").value=f.sec;document.getElementById("od-typ").value=f.typ;const qi=document.getElementById("od-q");if(qi.value!==f.q)qi.value=f.q;
-  const R=OD.rows.filter(r=>odB(r,RT)>0&&(!f.sec||r[2]===f.sec)&&(!f.typ||r[3]===f.typ)&&(!toks.length||toks.every(t=>norm(r[1]).includes(t)))).sort((a,b)=>odB(b,RT)-odB(a,RT));
+  document.getElementById("od-sec").value=f.sec;document.getElementById("od-typ").value=f.typ;
+  {const is=document.getElementById("od-ind"),ks=[...new Set(OD.rows.filter(r=>!f.sec||r[2]===f.sec).map(r=>r[4]||"~"))].sort((a,b)=>indName(a).localeCompare(indName(b)));
+   is.innerHTML=`<option value="">All</option>`+ks.map(k=>`<option value="${esc(k)}">${esc(indName(k))}</option>`).join("");is.value=f.ind}const qi=document.getElementById("od-q");if(qi.value!==f.q)qi.value=f.q;
+  const R=OD.rows.filter(r=>odB(r,RT)>0&&(!f.sec||r[2]===f.sec)&&(!f.ind||(r[4]||"~")===f.ind)&&(!f.typ||r[3]===f.typ)&&(!toks.length||toks.every(t=>norm(r[1]).includes(t)))).sort((a,b)=>odB(b,RT)-odB(a,RT));
   document.getElementById("od-count").innerHTML=`<b>${fmt(R.length)}</b> organization${R.length===1?"":"s"}`;
   const sh=R.slice(0,OD.shown),p=(a,b)=>b?pct(a/b):"–";
   document.getElementById("od-table").innerHTML=`<tr><th>Organization</th><th>Sector</th><th>Type</th><th>Years</th>${av.map(rt=>`<th class="n">Bills · ${RTSHORT[rt].toLowerCase()}</th>`).join("")}<th class="n">Support</th><th class="n">Oppose</th></tr>`+
