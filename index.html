@@ -275,8 +275,9 @@ td.strip{padding:2px 8px;line-height:0}
   <div class="rtslot"></div>
   <div class="grid g-side">
     <div class="block">
-      <div class="legend" id="b-leg"></div>
+      <div class="legend" id="b-leg-prog"></div>
       <div id="b-timeline"></div>
+      <div class="legend" id="b-leg" style="margin-top:4px"></div>
       <p class="disclaimer" id="b-datenote" style="margin-top:6px"></p>
       <h2 style="margin-top:22px">Organizations on record, cumulative</h2>
       <div class="legend" id="b-leg2"></div>
@@ -809,7 +810,8 @@ function renderBill(){
     .attr("fill",d=>d.rt==="lobbying"?grpColor(grpOf(d.sector)):css("--bg")).attr("stroke",d=>d.rt==="lobbying"?"none":grpColor(grpOf(d.sector))).attr("stroke-width",1.8)
     .on("mousemove",(e,d)=>showTip(e,`<div class="t">${esc(title(d.name))}</div>${composite(d)?'<div class="m"><b>Several organizations in one witness record</b></div>':""}<div class="m">${SECTOR[d.sector]||d.sector} · ${OTYPE[d.otype]||d.otype}</div><div class="m">${d.rt==="lobbying"?"Lobbying disclosure":"Hearing testimony"} · ${sgName(d.sg)}</div>${d.seq&&d.seq.includes(",")?`<div class="m">Stance over time: ${d.seq.split(",").map(c=>sgName(SGC[c])).join(" → ")}</div>`:""}<div class="m">${d.nodate?"No date in the source":d.coarse?"Dated to the year only":(d.rt==="lobbying"?"First disclosed ":"Testified ")+d3.timeFormat("%b %-d")(d.d)} · ${d.n_rows} record${d.n_rows>1?"s":""}</div>`)).on("mouseleave",hideTip);
   legend("b-leg",GROUPS.map(g=>[g[1],css(g[2])]));
-  document.getElementById("b-leg").insertAdjacentHTML("beforeend",`<span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4.5" fill="${css("--text-2")}"/></svg>Lobbying</span><span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4" fill="none" stroke="${css("--text-2")}" stroke-width="1.8"/></svg>Testimony</span><span><svg width="14" height="11" style="vertical-align:-1px;margin-right:5px"><rect width="14" height="11" fill="${css("--grid")}"/></svg>Hearing day</span><span><svg width="10" height="10" style="vertical-align:-1px;margin-right:5px"><rect width="8" height="8" fill="${css("--text")}"/></svg>Action</span><span>${swatch(css("--sup"))}Yes vote</span><span>${swatch(css("--opp"))}No vote</span><span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><rect width="11" height="11" fill="${css("--sup")}" opacity=".45"/></svg>Committee vote</span><span><img src="chorus_feather.png" alt="" class="feather" style="height:13px;vertical-align:-2px;margin-right:5px">Governor: ${oicon("enacted",11)} signed ${oicon("vetoed",11)} vetoed</span>`);
+  document.getElementById("b-leg").insertAdjacentHTML("beforeend",`<span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4.5" fill="${css("--text-2")}"/></svg>Lobbying</span><span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4" fill="none" stroke="${css("--text-2")}" stroke-width="1.8"/></svg>Testimony</span><span><svg width="14" height="11" style="vertical-align:-1px;margin-right:5px"><rect width="14" height="11" fill="${css("--grid")}"/></svg>Hearing day</span>`);
+  document.getElementById("b-leg-prog").innerHTML=`<span><svg width="10" height="10" style="vertical-align:-1px;margin-right:5px"><rect width="8" height="8" fill="${css("--text")}"/></svg>Action</span><span>${swatch(css("--sup"))}Yes vote</span><span>${swatch(css("--opp"))}No vote</span><span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><rect width="11" height="11" fill="${css("--sup")}" opacity=".45"/></svg>Committee vote</span><span><img src="chorus_feather.png" alt="" class="feather" style="height:13px;vertical-align:-2px;margin-right:5px">Governor: ${oicon("enacted",11)} signed ${oicon("vetoed",11)} vetoed</span>`;
   // ---- cumulative: one panel per record type
   legend("b-leg2",[["Support",css("--sup")],["Oppose",css("--opp")]]);
   const host=document.getElementById("b-cum");host.innerHTML="";host.className=rl.length>1?"grid g2":"";
