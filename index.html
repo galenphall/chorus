@@ -133,6 +133,14 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
 .fold summary::before{content:"▸";display:inline-block;width:14px}
 .fold[open] summary::before{content:"▾"}
 .fold .cite{margin:0;border-top:0}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px 32px;font:14px "Source Sans 3",sans-serif}
+.stgrid h3{font:600 13px "Source Sans 3",sans-serif;margin:0 0 3px;padding-top:5px;border-top:1px solid var(--rule)}
+.stgrid ol{margin:0;padding-left:20px}.stgrid li{margin:1px 0}.stgrid li span{color:var(--text-3);font-variant-numeric:tabular-nums}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px 36px}
+.tgrid .th{font:600 14px "Source Sans 3",sans-serif;border-top:1px solid var(--rule);padding-top:5px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tgrid .th small{font-weight:400;color:var(--text-3);font-size:12px;white-space:nowrap}
+.tgrid table{border:0;font-size:13px}.tgrid td{padding:2px 4px 2px 0}
+td.strip{padding:2px 8px;line-height:0}
 .about{max-width:760px;font-size:16px;margin:2px 0 0}
 .about p{margin:0 0 10px}
 .tsel{border:0;background:var(--bg);color:var(--text-2);font:15px "Source Serif 4",Georgia,serif;padding:0 0 2px;cursor:pointer;border-bottom:2px solid transparent;outline:none;field-sizing:content}
@@ -147,12 +155,12 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
   <a class="home" href="/" title="Back to galenhall.net">&lsaquo; galenhall.net</a>
   <a class="brand" href="#overview" title="CHORUS home"><img src="chorus_logo.png" alt="CHORUS" height="24"></a>
   <nav class="tabs" id="tabs">
-    <button class="tbtn on" data-v="overview">All states</button>
     <select class="tsel" id="stpick" aria-label="Choose a state"></select>
-    <select class="tsel" id="tppick" aria-label="Choose a topic"></select>
+    <button class="tbtn" data-v="bills">Bills</button>
+    <button class="tbtn" data-v="orgs">Organizations</button>
+    <button class="tbtn" data-v="search">Search</button>
     <button class="tbtn item" data-v="bill" hidden></button>
     <button class="tbtn item" data-v="org" hidden></button>
-    <button class="tbtn" data-v="search">Search</button>
   </nav>
   <div class="rtsw" id="rtsw">
     <button data-rt="all" class="on">All records</button>
@@ -217,6 +225,43 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
   <div class="grid g2" id="tp-lists">
     <div class="block"><h2>Most active organizations</h2><div class="scroll"><table id="tp-orgs"></table></div></div>
     <div class="block"><h2>Bills with the most organizations</h2><div class="scroll"><table id="tp-bills"></table></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-orgs">
+  <h1 id="od-title"></h1>
+  <div class="rtslot"></div>
+  <div id="od-state">
+    <div class="block"><h2>Most active organizations</h2><div class="legend" id="od-leg1"></div><div id="od-top"></div></div>
+    <div class="block"><h2>Sectors and industries</h2><div class="legend" id="od-leg2"></div><div id="od-tree"></div></div>
+    <div class="block" id="od-dir"><h2>All organizations</h2>
+      <div class="qbox"><label>Name <input id="od-q" type="search" autocomplete="off" spellcheck="false"></label>
+        <label>Sector <select id="od-sec"></select></label><label>Type <select id="od-typ"></select></label></div>
+      <p class="facts" id="od-count" style="margin-top:10px"></p>
+      <table id="od-table"></table><div class="ctl" style="margin-top:6px"><button class="linkbtn" id="od-more"></button></div></div>
+  </div>
+  <div id="od-all">
+    <div class="block"><h2>National organizations and their state affiliates</h2><div class="legend" id="od-leg3"></div>
+      <div style="overflow-x:auto"><table id="od-nat"></table></div><div class="ctl" style="margin-top:6px"><button class="linkbtn" id="od-natmore"></button></div></div>
+    <div class="block"><h2>Most active organizations in each state</h2><div class="stgrid" id="od-tops"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-bills">
+  <h1 id="bl-title"></h1>
+  <div class="rtslot"></div>
+  <div id="bl-state">
+    <div class="block"><h2>Bills with the most organizations</h2><div class="legend" id="bl-leg1"></div><div id="bl-top"></div></div>
+    <div class="block"><h2>Topics</h2><div class="tgrid" id="bl-topics"></div></div>
+    <div class="block" id="bl-dir"><h2>All bills</h2>
+      <div class="qbox"><label>Words <input id="bl-q" type="search" autocomplete="off" spellcheck="false"></label>
+        <label>Topic <select id="bl-tp"></select></label><label>Outcome <select id="bl-out"></select></label><label>Year <select id="bl-yr"></select></label></div>
+      <p class="facts" id="bl-count" style="margin-top:10px"></p>
+      <table id="bl-table"></table><div class="ctl" style="margin-top:6px"><button class="linkbtn" id="bl-more"></button></div></div>
+  </div>
+  <div id="bl-all">
+    <div class="block"><h2>Topics by state</h2><div class="legend" id="bl-leg3"></div><div style="overflow-x:auto"><table id="bl-grid"></table></div></div>
+    <div class="block"><h2>Bills with the most organizations in each state</h2><div class="stgrid" id="bl-tops"></div></div>
   </div>
 </section>
 
@@ -311,7 +356,7 @@ const TICON={
  UNK:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7V14M12 17v.5"/>'};
 const ICONATTR='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"';
 const ticon=(c,s=16)=>`<svg width="${s}" height="${s}" ${ICONATTR} style="vertical-align:-3px;flex:none" aria-hidden="true">${TICON[c]||TICON.UNK}</svg>`;
-const topicHref=(c,st)=>`#topic/${c}${st?"/"+st:""}`;
+const topicHref=(c,st)=>`#bills/${st?st+"/":""}${c}`;
 const topicTag=(c,st)=>!c?"":(D.meta.topics||[]).includes(c)?`<a class="q nm" href="${topicHref(c,st)}">${ticon(c)} ${TOPIC[c]||c}</a>`:`<span class="nm">${ticon(c)} ${TOPIC[c]||c}</span>`;
 // draw a topic icon inside a d3 svg at (x,y) top-left
 function svgIcon(sel,c,x,y,s=14,color){sel.append("svg").attr("x",x).attr("y",y).attr("width",s).attr("height",s).attr("viewBox","0 0 24 24").attr("fill","none")
@@ -386,8 +431,8 @@ const rtList=()=>(RT==="all"?RTS:RTS.filter(r=>r[0]===RT)).filter(r=>!AVAIL||AVA
 const rtWord=rt=>rt==="all"?"all records":RTSHORT[rt].toLowerCase();
 
 // ---------------------------------------------------------------- navigation
-const views=["overview","state","bill","org","search","topic"];let cur="overview";
-const RENDER={topic:renderTopic,overview:renderOverview,state:renderState,bill:renderBill,org:renderOrg,search:renderSearch};
+const views=["overview","state","bill","org","search","topic","orgs","bills"];let cur="overview";
+const RENDER={bills:renderBills,orgs:renderOrgs,topic:renderTopic,overview:renderOverview,state:renderState,bill:renderBill,org:renderOrg,search:renderSearch};
 const CUR={state:null,bill:null,org:null},CACHE={};   // nothing chosen until the visitor opens a page
 // data files are gzip-compressed JSON (<file>.json.gz), decompressed here; a host that already decompressed them also works
 async function getJSON(path){const r=await fetch(path+".gz",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);const buf=new Uint8Array(await r.arrayBuffer());
@@ -413,11 +458,25 @@ function apply(kind,j,extra){
     const all=unpackOrgpos(j.core.state,extra||[]);D.org_npos=all.length;D.org_recent=all.slice(0,40);OP.id=j.core.id;OP.all=all;OP.open=false}}
 const regimesOf=st=>(D.states.find(s=>s.state===st&&s.rt==="all")||{regimes:[]}).regimes;
 async function route(){
+  // only the state carries from page to page: every other selection starts fresh on each page
+  RT="all";OM.open=false;OD.natAll=false;OD.f={q:"",sec:"",typ:""};OD.shown=100;BL.f={q:"",tp:"",out:"",yr:""};BL.shown=100;SC.st=null;
   const [kind,id,id2]=(location.hash.slice(1)||"overview").split("/");
-  if(kind==="topic"){
-    if(!(D.meta.topics||[]).includes(id)){location.replace("#overview");return}
-    try{TP.T=await getJSON(`data/topic/${id}.json`)}catch(e){document.querySelectorAll("section.view").forEach(x=>x.classList.remove("on"));const v=document.getElementById("v-topic");v.classList.add("on");v.querySelector("h1").textContent="No page for this topic";return}
-    TP.c=id;TP.st=PAGE_STATES.includes(id2)?id2:"";go("topic");scrollTo(0,0);return}
+  if(kind==="orgs"){
+    const st=PAGE_STATES.includes(id)?id:"";
+    try{if(st){if(OD.st!==st){OD.rows=await getJSON(`data/orgdir/${st}.json`);OD.f={q:"",sec:"",typ:""};OD.shown=100}}else if(!OD.all)OD.all=await getJSON("data/orgdir/all.json")}
+    catch(e){document.querySelectorAll("section.view").forEach(x=>x.classList.remove("on"));const v=document.getElementById("v-orgs");v.classList.add("on");v.querySelector("h1").textContent="No organizations page";return}
+    OD.st=st;go("orgs");scrollTo(0,0);return}
+  if(kind==="topic"){location.replace(topicHref(id,PAGE_STATES.includes(id2)?id2:""));return}   // old topic addresses
+  const TOPS=D.meta.topics||[];
+  if(kind==="bills"&&!TOPS.includes(id)&&!TOPS.includes(id2)){
+    const st=PAGE_STATES.includes(id)?id:"";
+    try{if(st){if(BL.st!==st)BL.rows=await getJSON(`data/billdir/${st}.json`)}else if(!BL.all)BL.all=await getJSON("data/billdir/all.json")}
+    catch(e){document.querySelectorAll("section.view").forEach(x=>x.classList.remove("on"));const v=document.getElementById("v-bills");v.classList.add("on");v.querySelector("h1").textContent="No bills page";return}
+    BL.st=st;go("bills");scrollTo(0,0);return}
+  if(kind==="bills"){   // a topic: #bills/<code> or #bills/<ST>/<code>
+    const tc=TOPS.includes(id)?id:id2,tst=TOPS.includes(id)?"":id;
+    try{TP.T=await getJSON(`data/topic/${tc}.json`)}catch(e){document.querySelectorAll("section.view").forEach(x=>x.classList.remove("on"));const v=document.getElementById("v-topic");v.classList.add("on");v.querySelector("h1").textContent="No page for this topic";return}
+    TP.c=tc;TP.st=PAGE_STATES.includes(tst)?tst:"";go("topic");scrollTo(0,0);return}
   if(["state","bill","org"].includes(kind)){
     const want=decodeURIComponent(id||CUR[kind]||"");
     if(!want){location.replace("#overview");return}
@@ -430,21 +489,23 @@ async function route(){
 addEventListener("hashchange",route);
 function placeSwitch(v){const slot=document.querySelector(`#v-${v} .rtslot`);if(slot)slot.appendChild(document.getElementById("rtsw"));
   document.documentElement.style.setProperty("--hh",document.querySelector("header.top").offsetHeight+"px")}
-function go(v){cur=v;placeSwitch(v);AVAIL=v==="overview"||v==="search"?null:v==="topic"?(TP.st?regimesOf(TP.st):null):regimesOf(String(CUR[v]).slice(0,2));views.forEach(x=>document.getElementById("v-"+x).classList.toggle("on",x===v));
-  document.querySelectorAll("#tabs .tbtn").forEach(b=>b.classList.toggle("on",b.dataset.v===v));navTabs(v);hideTip();RENDER[v]();}
+function go(v){cur=v;placeSwitch(v);AVAIL=v==="overview"||v==="search"?null:v==="topic"?(TP.st?regimesOf(TP.st):null):v==="orgs"?(OD.st?regimesOf(OD.st):null):v==="bills"?(BL.st?regimesOf(BL.st):null):regimesOf(String(CUR[v]).slice(0,2));views.forEach(x=>document.getElementById("v-"+x).classList.toggle("on",x===v));
+  // record types the state in view doesn't have: hidden from the switch; if one was selected, back to all records (otherwise the page would be empty)
+  if(AVAIL&&RT!=="all"&&!AVAIL.includes(RT))RT="all";
+  document.querySelectorAll("#rtsw button[data-rt]").forEach(b=>{const k=b.dataset.rt;b.style.display=k==="all"||!AVAIL||AVAIL.includes(k)?"":"none";b.classList.toggle("on",k===RT)});
+  document.querySelectorAll("#tabs .tbtn").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(v==="topic"&&b.dataset.v==="bills")));navTabs(v);hideTip();RENDER[v]();}
 // header: a state picker, then the bill and organization last opened (hidden until one has been opened)
 const STPICK=document.getElementById("stpick");
-STPICK.innerHTML=`<option value="">State</option>`+PAGE_STATES.slice().sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(st=>`<option value="${st}">${STATE_NAMES[st]}</option>`).join("");
-STPICK.onchange=()=>{if(STPICK.value)location.hash=href("state",STPICK.value)};
+STPICK.innerHTML=`<option value="-" hidden>State</option><option value="">All states</option>`+PAGE_STATES.slice().sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(st=>`<option value="${st}">${STATE_NAMES[st]}</option>`).join("");
+STPICK.onchange=()=>{const v=STPICK.value;if(v==="-")return;location.hash=cur==="orgs"?"#orgs"+(v?"/"+v:""):cur==="bills"?"#bills"+(v?"/"+v:""):cur==="topic"?topicHref(TP.c,v):v?href("state",v):"#overview"};
 const topicsSorted=()=>(D.meta.topics||[]).slice().sort((a,b)=>TOPIC[a].localeCompare(TOPIC[b]));
-const TPPICK=document.getElementById("tppick");
-TPPICK.innerHTML=`<option value="">Topic</option>`+topicsSorted().map(c=>`<option value="${c}">${TOPIC[c]}</option>`).join("");
-TPPICK.onchange=()=>{if(TPPICK.value)location.hash=topicHref(TPPICK.value,cur==="state"?CUR.state:cur==="topic"?TP.st:"")};
-function navTabs(v){STPICK.value=v==="state"?CUR.state:"";STPICK.classList.toggle("on",v==="state");TPPICK.value=v==="topic"?TP.c:"";TPPICK.classList.toggle("on",v==="topic");
+function navTabs(v){STPICK.value=v==="state"?CUR.state:v==="bill"?String(CUR.bill).slice(0,2):v==="org"?(D.org&&D.org.state)||"":v==="topic"?TP.st:v==="orgs"?OD.st:v==="bills"?BL.st:v==="search"?(QS.st||"-"):"";STPICK.classList.toggle("on",v==="state"||v==="overview");
   const tb=k=>document.querySelector(`#tabs .tbtn[data-v="${k}"]`),b=tb("bill"),o=tb("org");
   b.hidden=!CUR.bill;if(CUR.bill){b.innerHTML=`<small>Bill</small>${esc(billLabel({id:CUR.bill}))}`;b.title=billLabel({id:CUR.bill})}
   o.hidden=!CUR.org;if(CUR.org&&D.org){o.innerHTML=`<small>Organization</small>${esc(title(D.org.name))}`;o.title=title(D.org.name)}}
-document.querySelectorAll("#tabs .tbtn").forEach(b=>b.onclick=()=>{const v=b.dataset.v;location.hash=v==="search"?"#search"+(QS.q?"/"+encodeURIComponent(QS.q):""):CUR[v]?href(v,CUR[v]):"#"+v});
+document.querySelectorAll("#tabs .tbtn").forEach(b=>b.onclick=()=>{const v=b.dataset.v;location.hash=v==="search"?"#search"+(QS.q?"/"+encodeURIComponent(QS.q):""):v==="orgs"||v==="bills"?"#"+v+(ctxState()?"/"+ctxState():""):CUR[v]?href(v,CUR[v]):"#"+v});
+// the state of the page in view ("" on all-states pages)
+const ctxState=()=>cur==="state"?CUR.state:cur==="bill"?String(CUR.bill).slice(0,2):cur==="org"?(D.org&&D.org.state)||"":cur==="topic"?TP.st:cur==="orgs"?OD.st:cur==="bills"?BL.st:"";
 const showBlock=(id,on)=>{const el=document.getElementById(id);if(el)(el.closest(".block")||el).style.display=on?"":"none"};
 document.querySelectorAll("#rtsw button[data-rt]").forEach(b=>b.onclick=()=>{RT=b.dataset.rt;document.querySelectorAll("#rtsw button[data-rt]").forEach(x=>x.classList.toggle("on",x===b));go(cur)});
 function headerSwatches(){document.getElementById("sw-l").innerHTML=swatch(css("--text-2"),"lobbying");document.getElementById("sw-t").innerHTML=swatch(css("--text-2"),"testimony");document.getElementById("sw-c").innerHTML=swatch(css("--text-2"),"committee_analysis")}
@@ -918,6 +979,154 @@ function drawHeat(){
       svg.append("rect").attr("x",m.l+i*cw+(cw-z)/2).attr("y",y+(ch-z)/2).attr("width",z).attr("height",z).attr("fill",paint(agreeColor(a),RT))
         .on("mousemove",e=>showTip(e,`<div class="t">${SECTOR[s]} on ${TOPIC[t]}</div><div class="m">Support <b>${fmt(v.sup)}</b> · oppose <b>${fmt(v.opp)}</b> · all <b>${fmt(v.n)}</b></div><div class="m">${rtWord(RT)}, ${SC.y0}–${SC.y1}</div>`)).on("mouseleave",hideTip)})});
 }
+
+// ---------------------------------------------------------------- ORGANIZATIONS (#orgs all states; #orgs/<ST> one state)
+// directory row: [id, name, sector, otype, industry, y0, y1, then bills, supported, opposed for all / lobbying / testimony / committee analyses]
+const OD={st:null,rows:null,all:null,f:{q:"",sec:"",typ:""},shown:100,natAll:false};
+const RTI={all:0,lobbying:1,testimony:2,committee_analysis:3};
+const odB=(r,rt)=>r[7+3*RTI[rt]],odS=(r,rt)=>r[8+3*RTI[rt]],odO=(r,rt)=>r[9+3*RTI[rt]];
+const BINS=[10,50,200,1000],RAMP=["#d3ecf8","#7cc6ea","#2497d3","#2661aa","#273b92"],rampOf=(v,bins=BINS)=>RAMP[bins.filter(b=>v>=b).length];
+function renderOrgs(){
+  const st=OD.st;document.getElementById("od-state").style.display=st?"":"none";document.getElementById("od-all").style.display=st?"none":"";
+  document.getElementById("od-title").textContent=st?`Organizations in ${STATE_NAMES[st]}`:"Organizations";
+  if(st)renderOrgsState();else renderOrgsAll()}
+function renderOrgsState(){
+  const R=OD.rows.filter(r=>odB(r,RT)>0),rl=rtList();
+  // most active: bars of bills per record type, split by support / oppose / other
+  legend("od-leg1",[["Support",css("--sup")],["Oppose",css("--opp")],["Other stances",css("--neu")],...rl.map(([rt,l])=>[l,css("--text-2"),rt])]);
+  {const top=R.slice().sort((a,b)=>odB(b,RT)-odB(a,RT)).slice(0,20),el="od-top",W=width(el),m={t:4,r:70,b:20,l:Math.round(Math.min(280,Math.max(140,W*.32)))},bh=8,rh=rl.length*bh+10,H=m.t+top.length*rh+m.b;
+   const x=d3.scaleLinear().domain([0,d3.max(top.flatMap(r=>rl.map(([rt])=>odB(r,rt))))||1]).nice().range([m.l,W-m.r]);
+   const svg=d3.select("#"+el).html("").append("svg").attr("width",W).attr("height",H);
+   svg.append("g").attr("class","axis").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format("~s")));
+   top.forEach((r,i)=>{const y=m.t+i*rh,g=svg.append("g"),nm=title(r[1]);
+     g.append("a").attr("href",href("org",r[0])).attr("class","q").append("text").attr("x",m.l-8).attr("y",y+rh/2+2).attr("text-anchor","end").text(nm.length>(m.l-12)/6.6?nm.slice(0,Math.floor((m.l-12)/6.6)-1)+"…":nm);
+     rl.forEach(([rt],k)=>{const n=odB(r,rt),sp=Math.min(odS(r,rt),n),op=Math.min(odO(r,rt),n-sp);let x0=m.l;
+       [[sp,"--sup"],[op,"--opp"],[n-sp-op,"--neu"]].forEach(([v,c])=>{const w=x(v)-x(0);g.append("rect").attr("x",x0).attr("y",y+3+k*bh).attr("width",Math.max(0,w-1)).attr("height",bh-1).attr("fill",paint(css(c),rt));x0+=w});
+       if(n)g.append("text").attr("x",x(n)+5).attr("y",y+3+k*bh+bh-1).style("font-size","10px").text(fmt(n))});
+     g.append("rect").attr("x",m.l).attr("y",y).attr("width",W-m.l).attr("height",rh).attr("fill","transparent").attr("class","clk").on("click",()=>nav("org",r[0]))
+       .on("mousemove",e=>showTip(e,`<div class="t">${esc(nm)}</div><div class="m">${SECTOR[r[2]]||r[2]} · ${r[5]}–${r[6]}</div>`+rl.map(([rt,l])=>`<div class="m">${l}: <b>${fmt(odB(r,rt))}</b> bills, support ${fmt(odS(r,rt))}, oppose ${fmt(odO(r,rt))}</div>`).join(""))).on("mouseleave",hideTip)})}
+  // treemaps: one per record type, sector > industry, box size = organizations active in that record type;
+  // solid fills (each chart shows one record type, named in its title); organizations without a sector label left out, counted in the title
+  {legend("od-leg2",GROUPS.filter(g=>g[0]!=="oth").map(g=>[g[1],css(g[2])]));
+   document.getElementById("od-leg2").insertAdjacentHTML("beforeend",`<span>box size = organizations</span>`);
+   const host=document.getElementById("od-tree");host.innerHTML="";host.className=rl.length>1?"grid g2":"";
+   const ink=c=>{const {r,g,b}=d3.rgb(c);return (r*299+g*587+b*114)/1000>150?"#000":"#fff"};
+   rl.forEach(([rt,lab])=>{const Rr=OD.rows.filter(r=>odB(r,rt)>0),L=Rr.filter(r=>!["UNL","NA"].includes(r[2])),unl=Rr.length-L.length;
+    const panel=document.createElement("div");panel.innerHTML=`<div class="panel-t">${lab} <span class="muted" style="font-weight:400">· ${fmt(L.length)} organizations; ${fmt(unl)} without a sector not shown</span></div>`;host.appendChild(panel);
+    const ind=d3.rollups(L,v=>({n:v.length,b:d3.sum(v,r=>odB(r,rt))}),r=>r[2],r=>r[4]?title(r[4]):"Industry not recorded");
+    const root=d3.hierarchy({children:ind.map(([s,is])=>({s,children:is.map(([nm,o])=>({s,nm,...o}))}))}).sum(d=>d.n||0).sort((a,b)=>b.value-a.value);
+    const W=Math.max(260,panel.clientWidth||600),H=Math.round(Math.max(300,Math.min(560,W*(rl.length>1?.8:.55))));
+    d3.treemap().size([W,H]).paddingOuter(2).paddingTop(17).paddingInner(1).round(true)(root);
+    const svg=d3.select(panel).append("svg").attr("width",W).attr("height",H);
+    const sec=svg.append("g").selectAll("g").data(root.children||[]).join("g");
+    sec.append("rect").attr("x",d=>d.x0).attr("y",d=>d.y0).attr("width",d=>d.x1-d.x0).attr("height",d=>d.y1-d.y0).attr("fill","none").attr("stroke",css("--text-3"));
+    sec.filter(d=>d.x1-d.x0>50).append("text").attr("x",d=>d.x0+4).attr("y",d=>d.y0+12).style("font-weight",600).style("fill","var(--text)")
+      .text(d=>{const t=`${SECTOR[d.data.s]||d.data.s} ${fmt(d.value)}`,mx=Math.floor((d.x1-d.x0-8)/6.5);return t.length>mx?t.slice(0,mx-1)+"…":t});
+    const leaf=svg.append("g").selectAll("g").data(root.leaves()).join("g").attr("class","clk");
+    leaf.append("rect").attr("x",d=>d.x0).attr("y",d=>d.y0).attr("width",d=>Math.max(0,d.x1-d.x0)).attr("height",d=>Math.max(0,d.y1-d.y0))
+      .attr("fill",d=>grpColor(grpOf(d.data.s))).attr("opacity",.85);
+    leaf.filter(d=>d.x1-d.x0>46&&d.y1-d.y0>26).append("text").attr("x",d=>d.x0+4).attr("y",d=>d.y0+13).style("font-size","11px").style("fill",d=>ink(grpColor(grpOf(d.data.s))))
+      .each(function(d){const t=d3.select(this),mx=Math.floor((d.x1-d.x0-8)/5.6);t.append("tspan").text(d.data.nm.length>mx?d.data.nm.slice(0,mx-1)+"…":d.data.nm);
+        if(d.y1-d.y0>40)t.append("tspan").attr("x",d.x0+4).attr("dy",13).text(fmt(d.data.n))});
+    leaf.on("mousemove",(e,d)=>showTip(e,`<div class="t">${SECTOR[d.data.s]||d.data.s} › ${esc(d.data.nm)}</div><div class="m">${lab}: organizations <b>${fmt(d.data.n)}</b> · bills <b>${fmt(d.data.b)}</b></div>`)).on("mouseleave",hideTip)
+      .on("click",(e,d)=>{OD.f.sec=d.data.s;OD.shown=100;drawOrgDir();document.getElementById("od-dir").scrollIntoView({behavior:"smooth"})})})}
+  // directory filters
+  const secs=[...new Set(OD.rows.map(r=>r[2]))].sort((a,b)=>(SECTOR[a]||a).localeCompare(SECTOR[b]||b)),typs=[...new Set(OD.rows.map(r=>r[3]))].sort((a,b)=>(OTYPE[a]||a).localeCompare(OTYPE[b]||b));
+  const ss=document.getElementById("od-sec"),ts=document.getElementById("od-typ"),qi=document.getElementById("od-q");
+  ss.innerHTML=`<option value="">All</option>`+secs.map(c=>`<option value="${c}">${SECTOR[c]||c}</option>`).join("");
+  ts.innerHTML=`<option value="">All</option>`+typs.map(c=>`<option value="${c}">${OTYPE[c]||c}</option>`).join("");
+  let t=null;qi.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{OD.f.q=qi.value;OD.shown=100;drawOrgDir()},200)};
+  ss.onchange=()=>{OD.f.sec=ss.value;OD.shown=100;drawOrgDir()};ts.onchange=()=>{OD.f.typ=ts.value;OD.shown=100;drawOrgDir()};
+  drawOrgDir()}
+function drawOrgDir(){
+  const f=OD.f,q=norm(f.q),toks=q.split(" ").filter(Boolean),av=AVAIL||RTS.map(r=>r[0]);
+  document.getElementById("od-sec").value=f.sec;document.getElementById("od-typ").value=f.typ;const qi=document.getElementById("od-q");if(qi.value!==f.q)qi.value=f.q;
+  const R=OD.rows.filter(r=>odB(r,RT)>0&&(!f.sec||r[2]===f.sec)&&(!f.typ||r[3]===f.typ)&&(!toks.length||toks.every(t=>norm(r[1]).includes(t)))).sort((a,b)=>odB(b,RT)-odB(a,RT));
+  document.getElementById("od-count").innerHTML=`<b>${fmt(R.length)}</b> organization${R.length===1?"":"s"}`;
+  const sh=R.slice(0,OD.shown),p=(a,b)=>b?pct(a/b):"–";
+  document.getElementById("od-table").innerHTML=`<tr><th>Organization</th><th>Sector</th><th>Type</th><th>Years</th>${av.map(rt=>`<th class="n">Bills · ${RTSHORT[rt].toLowerCase()}</th>`).join("")}<th class="n">Support</th><th class="n">Oppose</th></tr>`+
+    sh.map(r=>`<tr><td>${orgLink(r[0],r[1])}</td><td>${SECTOR[r[2]]||r[2]}</td><td>${OTYPE[r[3]]||r[3]}</td><td class="nm">${r[5]===r[6]?r[5]:r[5]+"–"+r[6]}</td>${av.map(rt=>`<td class="n">${odB(r,rt)?fmt(odB(r,rt)):"·"}</td>`).join("")}<td class="n">${p(odS(r,RT),odB(r,RT))}</td><td class="n">${p(odO(r,RT),odB(r,RT))}</td></tr>`).join("");
+  const btn=document.getElementById("od-more");btn.style.display=R.length>OD.shown?"":"none";btn.textContent=`Show ${fmt(Math.min(100,R.length-OD.shown))} more`;
+  btn.onclick=()=>{OD.shown+=100;drawOrgDir()}}
+function renderOrgsAll(){
+  const A=OD.all,ci=A.cols.indexOf("b_"+RT),sts=PAGE_STATES.slice().sort(),cw=17;
+  // national organizations: one cell per state, shaded by the bills of that state's affiliates
+  legend("od-leg3",[["1–9",RAMP[0]],["10–49",RAMP[1]],["50–199",RAMP[2]],["200–999",RAMP[3]],["1,000+",RAMP[4]]].map(([l,c])=>[l,c]));
+  document.getElementById("od-leg3").insertAdjacentHTML("afterbegin","<span>Bills, all affiliates in the state</span>");
+  const N=A.national.map(([nid,nm,aff])=>{const a=aff.filter(r=>r[ci]>0),bySt=d3.group(a,r=>r[0]);return {nid,nm,a,bySt,ns:bySt.size,b:d3.sum(a,r=>r[ci])}}).filter(n=>n.ns>=2).sort((x,y)=>y.ns-x.ns||y.b-x.b);
+  const show=OD.natAll?N:N.slice(0,40);
+  const head=`<svg width="${sts.length*cw}" height="14">${sts.map((s,i)=>`<text x="${i*cw+cw/2}" y="11" text-anchor="middle" style="font-size:10px">${s}</text>`).join("")}</svg>`;
+  document.getElementById("od-nat").innerHTML=`<tr><th>National organization</th><th class="n">States</th><th class="strip">${head}</th><th class="n">Bills</th></tr>`+
+    show.map((n,k)=>`<tr><td>${esc(n.nm)}</td><td class="n">${n.ns}</td><td class="strip"><svg width="${sts.length*cw}" height="15" data-k="${k}">${sts.map((s,i)=>{const v=n.bySt.get(s);
+      return v?`<rect class="clk" data-st="${s}" x="${i*cw+1}" y="1" width="${cw-2}" height="13" fill="${rampOf(d3.sum(v,r=>r[ci]))}"/>`:`<rect x="${i*cw+1.5}" y="1.5" width="${cw-3}" height="12" fill="none" stroke="${css("--faint")}"/>`}).join("")}</svg></td><td class="n">${fmt(n.b)}</td></tr>`).join("");
+  document.querySelectorAll("#od-nat svg[data-k]").forEach(sv=>{const n=show[+sv.dataset.k];sv.querySelectorAll("rect[data-st]").forEach(rc=>{const v=n.bySt.get(rc.dataset.st).slice().sort((a,b)=>b[ci]-a[ci]);
+    rc.onmousemove=e=>showTip(e,`<div class="t">${esc(n.nm)} · ${STATE_NAMES[rc.dataset.st]}</div>`+v.map(r=>`<div class="m">${esc(title(r[2]))}: <b>${fmt(r[ci])}</b> bills</div>`).join(""));rc.onmouseleave=hideTip;rc.onclick=()=>nav("org",v[0][1])})});
+  const nb=document.getElementById("od-natmore");nb.style.display=N.length>40?"":"none";nb.textContent=OD.natAll?"Show the first 40 only":`Show all ${fmt(N.length)}`;nb.onclick=()=>{OD.natAll=!OD.natAll;renderOrgsAll()};
+  // most active organizations in each state
+  document.getElementById("od-tops").innerHTML=PAGE_STATES.slice().sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(s=>{const L=((A.top[s]||{})[RT])||[];if(!L.length)return "";
+    return `<div><h3><a class="q" href="#orgs/${s}">${STATE_NAMES[s]}</a></h3><ol>${L.map(([id,nm,b])=>`<li>${orgLink(id,nm)} <span>${fmt(b)}</span></li>`).join("")}</ol></div>`}).join("")}
+
+// ---------------------------------------------------------------- BILLS (#bills all states; #bills/<ST> one state; topics at #bills/<code>, #bills/<ST>/<code>)
+// directory row: [id, bill number, year, title, topic, outcome, LegiScan path, then organizations, in support, in opposition for all / lobbying / testimony / committee analyses]
+const BL={st:null,rows:null,all:null,f:{q:"",tp:"",out:"",yr:""},shown:100};
+const blO=(r,rt)=>r[7+3*RTI[rt]],blS=(r,rt)=>r[8+3*RTI[rt]],blP=(r,rt)=>r[9+3*RTI[rt]];
+const blObj=r=>({id:r[0],url:r[6]?`https://legiscan.com/${r[0].slice(0,2)}/bill/${r[6]}`:null});
+function renderBills(){
+  const st=BL.st;document.getElementById("bl-state").style.display=st?"":"none";document.getElementById("bl-all").style.display=st?"none":"";
+  document.getElementById("bl-title").textContent=st?`Bills in ${STATE_NAMES[st]}`:"Bills";
+  if(st)renderBillsState();else renderBillsAll()}
+function renderBillsState(){
+  const st=BL.st,R=BL.rows.filter(r=>blO(r,RT)>0),rl=rtList();
+  // bills with the most organizations: one bar per record type, split by organizations in support / opposition / other
+  legend("bl-leg1",[["Support",css("--sup")],["Oppose",css("--opp")],["Other stances",css("--neu")],...rl.map(([rt,l])=>[l,css("--text-2"),rt])]);
+  {const top=R.slice().sort((a,b)=>blO(b,RT)-blO(a,RT)).slice(0,20),el="bl-top",W=width(el),m={t:4,r:70,b:20,l:Math.round(Math.min(340,Math.max(160,W*.38)))},bh=8,rh=rl.length*bh+10,H=m.t+top.length*rh+m.b;
+   const x=d3.scaleLinear().domain([0,d3.max(top.flatMap(r=>rl.map(([rt])=>blO(r,rt))))||1]).nice().range([m.l,W-m.r]);
+   const svg=d3.select("#"+el).html("").append("svg").attr("width",W).attr("height",H);
+   svg.append("g").attr("class","axis").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format("~s")));
+   const mx=Math.floor((m.l-12)/6.4);
+   top.forEach((r,i)=>{const y=m.t+i*rh,g=svg.append("g"),lb=`${billLabel(blObj(r))} ${r[3]||""}`;
+     g.append("a").attr("href",href("bill",r[0])).attr("class","q").append("text").attr("x",m.l-8).attr("y",y+rh/2+2).attr("text-anchor","end").text(lb.length>mx?lb.slice(0,mx-1)+"…":lb);
+     rl.forEach(([rt],k)=>{const n=blO(r,rt),sp=Math.min(blS(r,rt),n),op=Math.min(blP(r,rt),n-sp);let x0=m.l;
+       [[sp,"--sup"],[op,"--opp"],[n-sp-op,"--neu"]].forEach(([v,c])=>{const w=x(v)-x(0);g.append("rect").attr("x",x0).attr("y",y+3+k*bh).attr("width",Math.max(0,w-1)).attr("height",bh-1).attr("fill",paint(css(c),rt));x0+=w});
+       if(n)g.append("text").attr("x",x(n)+5).attr("y",y+3+k*bh+bh-1).style("font-size","10px").text(fmt(n))});
+     g.append("rect").attr("x",m.l).attr("y",y).attr("width",W-m.l).attr("height",rh).attr("fill","transparent").attr("class","clk").on("click",()=>nav("bill",r[0]))
+       .on("mousemove",e=>showTip(e,`<div class="t">${billLabel(blObj(r))} · ${r[2]}</div><div class="m">${esc(r[3])}</div><div class="m">${TOPIC[r[4]]||""} · ${OUTCOME[r[5]]||r[5]||"Unknown"}</div>`+rl.map(([rt,l])=>`<div class="m">${l}: <b>${fmt(blO(r,rt))}</b> organizations, support ${fmt(blS(r,rt))}, oppose ${fmt(blP(r,rt))}</div>`).join(""))).on("mouseleave",hideTip)})}
+  // topics: one small table each (bills with a position, share contested, share enacted, the 5 bills with the most organizations)
+  {const byT=d3.group(R,r=>r[4]);
+   document.getElementById("bl-topics").innerHTML=(D.meta.topics||[]).filter(c=>byT.has(c)).sort((a,b)=>byT.get(b).length-byT.get(a).length).map(c=>{const L=byT.get(c),n=L.length,
+     con=L.filter(r=>blS(r,RT)>0&&blP(r,RT)>0).length,en=L.filter(r=>r[5]==="enacted").length,t5=L.slice().sort((a,b)=>blO(b,RT)-blO(a,RT)).slice(0,5);
+     return `<div><div class="th"><a class="q" href="${topicHref(c,st)}">${ticon(c)} ${TOPIC[c]}</a><small>${fmt(n)} bills · ${pct(con/n)} contested · ${pct(en/n)} enacted</small></div>
+       <table>${t5.map(r=>`<tr><td class="nm">${billLink(blObj(r))}</td><td>${esc(r[3].length>52?r[3].slice(0,50)+"…":r[3])}</td><td>${oicon(r[5],13)}</td><td class="n">${fmt(blO(r,RT))}</td></tr>`).join("")}</table></div>`}).join("")}
+  // directory filters
+  const tps=[...new Set(BL.rows.map(r=>r[4]))].sort((a,b)=>(TOPIC[a]||a).localeCompare(TOPIC[b]||b)),outs=[...new Set(BL.rows.map(r=>r[5]||""))],yrs=[...new Set(BL.rows.map(r=>r[2]))].sort((a,b)=>b-a);
+  const tsel=document.getElementById("bl-tp"),osel=document.getElementById("bl-out"),ysel=document.getElementById("bl-yr"),qi=document.getElementById("bl-q");
+  tsel.innerHTML=`<option value="">All</option>`+tps.map(c=>`<option value="${c}">${TOPIC[c]||c}</option>`).join("");
+  osel.innerHTML=`<option value="">All</option>`+outs.map(o=>`<option value="${o}">${OUTCOME[o]||o||"Unknown"}</option>`).join("");
+  ysel.innerHTML=`<option value="">All</option>`+yrs.map(y=>`<option value="${y}">${y}</option>`).join("");
+  let t=null;qi.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{BL.f.q=qi.value;BL.shown=100;drawBillDir()},200)};
+  tsel.onchange=()=>{BL.f.tp=tsel.value;BL.shown=100;drawBillDir()};osel.onchange=()=>{BL.f.out=osel.value;BL.shown=100;drawBillDir()};ysel.onchange=()=>{BL.f.yr=ysel.value;BL.shown=100;drawBillDir()};
+  drawBillDir()}
+function drawBillDir(){
+  const f=BL.f,toks=norm(f.q).split(" ").filter(Boolean);
+  document.getElementById("bl-tp").value=f.tp;document.getElementById("bl-out").value=f.out;document.getElementById("bl-yr").value=f.yr;const qi=document.getElementById("bl-q");if(qi.value!==f.q)qi.value=f.q;
+  const R=BL.rows.filter(r=>blO(r,RT)>0&&(!f.tp||r[4]===f.tp)&&(!f.out||(r[5]||"")===f.out)&&(!f.yr||String(r[2])===f.yr)&&(!toks.length||(k=>toks.every(t=>k.includes(t)))(norm(r[1]+" "+billLabel(blObj(r))+" "+r[3])))).sort((a,b)=>blO(b,RT)-blO(a,RT));
+  document.getElementById("bl-count").innerHTML=`<b>${fmt(R.length)}</b> bill${R.length===1?"":"s"}`;
+  document.getElementById("bl-table").innerHTML=`<tr><th>Bill</th><th>Year</th><th>Title</th><th>Topic</th><th>Outcome</th><th class="n">Organizations</th><th class="n">Support</th><th class="n">Oppose</th></tr>`+
+    R.slice(0,BL.shown).map(r=>`<tr><td class="nm">${billLink(blObj(r))}${lsLink(blObj(r))}</td><td>${r[2]}</td><td>${esc(r[3])}</td><td>${topicTag(r[4],BL.st)}</td><td>${outcomeTag(r[5])}</td><td class="n">${fmt(blO(r,RT))}</td><td class="n">${fmt(blS(r,RT))}</td><td class="n">${fmt(blP(r,RT))}</td></tr>`).join("");
+  const btn=document.getElementById("bl-more");btn.style.display=R.length>BL.shown?"":"none";btn.textContent=`Show ${fmt(Math.min(100,R.length-BL.shown))} more`;btn.onclick=()=>{BL.shown+=100;drawBillDir()}}
+function renderBillsAll(){
+  const A=BL.all,i=RTI[RT],sts=PAGE_STATES.slice().sort(),cw=17;
+  // topics by state: one cell per state, shaded by bills with a position
+  const TB=[100,250,500,1000];   // topic-by-state counts spread evenly across these bands (about a fifth of cells in each)
+  legend("bl-leg3",[["1–99",RAMP[0]],["100–249",RAMP[1]],["250–499",RAMP[2]],["500–999",RAMP[3]],["1,000+",RAMP[4]]]);
+  document.getElementById("bl-leg3").insertAdjacentHTML("afterbegin","<span>Bills with a position</span>");
+  const rows=(D.meta.topics||[]).map(c=>({c,g:A.grid[c]||{}})).map(o=>({...o,tot:d3.sum(sts,s=>(o.g[s]||[])[i]||0)})).sort((a,b)=>b.tot-a.tot);
+  const head=`<svg width="${sts.length*cw}" height="14">${sts.map((s,k)=>`<text x="${k*cw+cw/2}" y="11" text-anchor="middle" style="font-size:10px">${s}</text>`).join("")}</svg>`;
+  document.getElementById("bl-grid").innerHTML=`<tr><th>Topic</th><th class="strip">${head}</th><th class="n">Bills</th></tr>`+rows.map(o=>`<tr><td>${topicTag(o.c)}</td><td class="strip"><svg width="${sts.length*cw}" height="15">${sts.map((s,k)=>{const v=(o.g[s]||[])[i]||0;
+    return v?`<a href="${topicHref(o.c,s)}"><rect class="clk" x="${k*cw+1}" y="1" width="${cw-2}" height="13" fill="${rampOf(v,TB)}"><title>${TOPIC[o.c]} · ${STATE_NAMES[s]}: ${fmt(v)} bills</title></rect></a>`:`<rect x="${k*cw+1.5}" y="1.5" width="${cw-3}" height="12" fill="none" stroke="${css("--faint")}"/>`}).join("")}</svg></td><td class="n">${fmt(o.tot)}</td></tr>`).join("");
+  // bills with the most organizations in each state
+  document.getElementById("bl-tops").innerHTML=PAGE_STATES.slice().sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(s=>{const L=((A.top[s]||{})[RT])||[];if(!L.length)return "";
+    return `<div><h3><a class="q" href="#bills/${s}">${STATE_NAMES[s]}</a></h3><ol>${L.map(([id,num,yr,ti,n])=>`<li>${billLink({id})} ${esc(ti)} <span>${fmt(n)}</span></li>`).join("")}</ol></div>`}).join("")}
 
 // ---------------------------------------------------------------- TOPIC (#topic/<code> all states; #topic/<code>/<ST> one state)
 const TP={c:null,st:"",T:null};
