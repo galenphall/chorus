@@ -123,7 +123,8 @@ svg a.q text{fill:var(--text)} svg a.q:hover text{fill:var(--accent);text-decora
 .linkbtn{border:0;background:none;padding:0;color:var(--accent);font:14px "Source Sans 3",sans-serif;cursor:pointer}
 .linkbtn:hover{text-decoration:underline}
 .ctl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font:13px "Source Sans 3",sans-serif;color:var(--text-2);margin-bottom:4px}
-.qbox{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;font:14px "Source Sans 3",sans-serif;color:var(--text-2);margin:10px 0 0}
+.qbox{display:flex;gap:10px 24px;align-items:flex-end;flex-wrap:wrap;font:14px "Source Sans 3",sans-serif;color:var(--text-2);margin:10px 0 0}
+.qbox label{display:flex;flex-direction:column;gap:2px}   /* every label sits above its box */
 .qbox input,.qbox select{font:16px "Source Sans 3",sans-serif;color:var(--text);background:var(--bg);border:0;border-bottom:2px solid var(--rule);padding:3px 2px;outline:none}
 .qbox input{width:min(460px,100%)}
 .credit{font:13px "Source Sans 3",sans-serif;color:var(--text-2);display:block;margin-top:6px}
