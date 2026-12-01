@@ -100,6 +100,8 @@ svg text{fill:var(--text-2);font:12px "Source Sans 3",sans-serif}
 .side div{font:14px "Source Sans 3",sans-serif}
 .muted{color:var(--text-3)}
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:40px;font:14px "Source Sans 3",sans-serif}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;font:14px "Source Sans 3",sans-serif}
+@media (max-width:760px){.cols3{grid-template-columns:1fr}}
 .sectgrp{margin:0 0 10px} .sectgrp>span{font-weight:600}
 .nm{white-space:nowrap}
 .flag{font:13px "Source Sans 3",sans-serif;color:var(--text-2);margin-top:8px}
@@ -282,7 +284,7 @@ td.strip{padding:2px 8px;line-height:0}
     </div>
     <div class="block side" id="b-side"></div>
   </div>
-  <div class="block"><h2>Sides</h2><div class="legend" id="b-leg3"></div><div class="cols2" id="b-sides"></div></div>
+  <div class="block"><h2>Sides</h2><div class="legend" id="b-leg3"></div><div class="cols3" id="b-sides"></div></div>
   <div class="block"><h2>Similar bills</h2><table id="b-similar"></table></div>
 </section>
 
@@ -805,7 +807,7 @@ function renderBill(){
   for(let i=0;i<240;i++){sim.tick();P.forEach(p=>{p.y=Math.max(p.lo,Math.min(p.hi,p.y));if(p.strip)p.x=Math.max(96+r+1,Math.min(96+strip-r,p.x))})}
   svg.append("g").selectAll("circle").data(P).join("circle").attr("class",d=>hasPage("org",d.id)?"clk":null).on("click",(e,d)=>nav("org",d.id)).attr("cx",d=>d.x).attr("cy",d=>d.y).attr("r",r)
     .attr("fill",d=>d.rt==="lobbying"?grpColor(grpOf(d.sector)):css("--bg")).attr("stroke",d=>d.rt==="lobbying"?"none":grpColor(grpOf(d.sector))).attr("stroke-width",1.8)
-    .on("mousemove",(e,d)=>showTip(e,`<div class="t">${esc(title(d.name))}</div>${composite(d)?'<div class="m"><b>Several organizations in one witness record</b></div>':""}<div class="m">${SECTOR[d.sector]||d.sector} · ${OTYPE[d.otype]||d.otype}</div><div class="m">${d.rt==="lobbying"?"Lobbying disclosure":"Hearing testimony"} · ${sgName(d.sg)}${d.n_sg>1?" (stance changed)":""}</div><div class="m">${d.nodate?"No date in the source":d.coarse?"Dated to the year only":(d.rt==="lobbying"?"First disclosed ":"Testified ")+d3.timeFormat("%b %-d")(d.d)} · ${d.n_rows} record${d.n_rows>1?"s":""}</div>`)).on("mouseleave",hideTip);
+    .on("mousemove",(e,d)=>showTip(e,`<div class="t">${esc(title(d.name))}</div>${composite(d)?'<div class="m"><b>Several organizations in one witness record</b></div>':""}<div class="m">${SECTOR[d.sector]||d.sector} · ${OTYPE[d.otype]||d.otype}</div><div class="m">${d.rt==="lobbying"?"Lobbying disclosure":"Hearing testimony"} · ${sgName(d.sg)}</div>${d.seq&&d.seq.includes(",")?`<div class="m">Stance over time: ${d.seq.split(",").map(c=>sgName(SGC[c])).join(" → ")}</div>`:""}<div class="m">${d.nodate?"No date in the source":d.coarse?"Dated to the year only":(d.rt==="lobbying"?"First disclosed ":"Testified ")+d3.timeFormat("%b %-d")(d.d)} · ${d.n_rows} record${d.n_rows>1?"s":""}</div>`)).on("mouseleave",hideTip);
   legend("b-leg",GROUPS.map(g=>[g[1],css(g[2])]));
   document.getElementById("b-leg").insertAdjacentHTML("beforeend",`<span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4.5" fill="${css("--text-2")}"/></svg>Lobbying</span><span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4" fill="none" stroke="${css("--text-2")}" stroke-width="1.8"/></svg>Testimony</span><span><svg width="14" height="11" style="vertical-align:-1px;margin-right:5px"><rect width="14" height="11" fill="${css("--grid")}"/></svg>Hearing day</span><span><svg width="10" height="10" style="vertical-align:-1px;margin-right:5px"><rect width="8" height="8" fill="${css("--text")}"/></svg>Action</span><span>${swatch(css("--sup"))}Yes vote</span><span>${swatch(css("--opp"))}No vote</span><span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><rect width="11" height="11" fill="${css("--sup")}" opacity=".45"/></svg>Committee vote</span><span><img src="chorus_feather.png" alt="" class="feather" style="height:13px;vertical-align:-2px;margin-right:5px">Governor: ${oicon("enacted",11)} signed ${oicon("vetoed",11)} vetoed</span>`);
   // ---- cumulative: one panel per record type
@@ -824,11 +826,13 @@ function renderBill(){
       s2.append("path").attr("d",d3.line().curve(d3.curveStepAfter).x(q=>xc(q.d)).y(q=>yc(q.c))(v)).attr("fill","none").attr("stroke",sgColor(s.k)).attr("stroke-width",2).attr("stroke-dasharray",rt==="testimony"?"5 3":null);
       s2.append("text").attr("x",Wc-mc.r+5).attr("y",yc(s.v.length)+(s.k==="oppose"?12:0)).style("fill","var(--text)").text(`${sgName(s.k)} ${s.v.length}`)})});
   // ---- sides
-  document.getElementById("b-leg3").innerHTML=`<span><b>L</b>&nbsp;lobbying disclosure</span><span><b>T</b>&nbsp;hearing testimony</span><span>* several organizations in one witness record</span>`;
-  const side=k=>{const ents=d3.rollups(P.filter(p=>p.sg===k),v=>({id:v[0].id,name:v[0].name,joint:v[0].joint,sector:v[0].sector,rts:[...new Set(v.map(p=>p.rt))].sort()}),p=>p.id).map(d=>d[1]);
+  document.getElementById("b-leg3").innerHTML=`<span><b>L</b>&nbsp;lobbying disclosure</span><span><b>T</b>&nbsp;hearing testimony</span><span>* several organizations in one witness record</span><span>† took more than one side on this bill</span>`;
+  // every stance an organisation took is listed (1 Dec 2026): one that changed sides appears on each side it took, marked †
+  const multi=new Set(d3.rollups(P,v=>new Set(v.map(bandOf)).size,p=>p.id).filter(d=>d[1]>1).map(d=>d[0]));
+  const side=(ks,lab,col)=>{const ents=d3.rollups(P.filter(p=>ks.includes(p.sg)),v=>({id:v[0].id,name:v[0].name,joint:v[0].joint,sector:v[0].sector,rts:[...new Set(v.map(p=>p.rt))].sort()}),p=>p.id).map(d=>d[1]);
     const g=d3.group(ents,p=>grpOf(p.sector));
-    return `<div><h2>${swatch(sgColor(k))}${sgName(k)} · ${ents.length}</h2>`+GROUPS.filter(G=>g.has(G[0])).map(G=>`<div class="sectgrp"><span>${swatch(css(G[2]))}${G[1]} (${g.get(G[0]).length})</span><div>${g.get(G[0]).map(p=>`<span class="nm">${orgLink(p.id,p.name,title(p.name).slice(0,60))}${composite(p)?"*":""} <b class="muted">${p.rts.map(r=>r[0].toUpperCase()).join("")}</b></span>`).join(" · ")}</div></div>`).join("")+`</div>`};
-  document.getElementById("b-sides").innerHTML=side("support")+side("oppose");
+    return `<div><h2>${swatch(col)}${lab} · ${ents.length}</h2>`+GROUPS.filter(G=>g.has(G[0])).map(G=>`<div class="sectgrp"><span>${swatch(css(G[2]))}${G[1]} (${g.get(G[0]).length})</span><div>${g.get(G[0]).map(p=>`<span class="nm">${orgLink(p.id,p.name,title(p.name).slice(0,60))}${composite(p)?"*":""}${multi.has(p.id)?"†":""} <b class="muted">${p.rts.map(r=>r[0].toUpperCase()).join("")}</b></span>`).join(" · ")}</div></div>`).join("")+`</div>`};
+  document.getElementById("b-sides").innerHTML=side(["support"],"Support",sgColor("support"))+side(["amend","neutral","unlisted"],"Amend / neutral",sgColor("neutral"))+side(["oppose"],"Oppose",sgColor("oppose"));
   showBlock("b-similar",BUILT.similar);const sb=B.similar.filter(r=>r.rt===RT),sc2=d3.format(".2f");
   document.getElementById("b-similar").innerHTML=sb.length?`<tr><th>Bill</th><th>Title</th><th>Year</th><th>Topic</th><th>Outcome</th><th class="n">Similarity</th><th class="n">Shared groups</th></tr>`+
     sb.map(r=>`<tr><td class="nm">${billLink(r)}${lsLink(r)}</td><td>${esc(r.title)}</td><td>${r.yr}</td><td>${topicTag(r.topic,String(r.id).slice(0,2))}</td><td>${outcomeTag(r.outcome)}</td><td class="n">${sc2(r.score)}</td><td class="n">${r.shared||"–"}</td></tr>`).join("")
