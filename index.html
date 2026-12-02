@@ -609,30 +609,28 @@ function renderOverview(){
   const nOf=rt=>S.filter(s=>s.rt===rt).length;
   document.getElementById("ov-facts").innerHTML=`${sel.length} states, ${d3.min(sel,s=>s.y0)}–${d3.max(sel,s=>s.y1)}`;
   drawMap();
-  // ---- bar strips: one row per state and record type; bar height = positions that year
-  const el="ov-grid",W=width(el),years=d3.range(1997,2027),states=allS.map(s=>s.state).sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b]));
-  const m={t:18,r:44,b:4,l:118},cw=(W-m.l-m.r)/years.length,rh=24,gap=8;
+  // ---- small multiples: one panel per state, two columns; bars = organization positions per year stacked by stance, side by side per record type
+  const el="ov-grid",states=allS.map(s=>s.state).sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b]));
   const cell=new Map(D.state_year.map(r=>[r.state+r.rt+r.yr,r]));
   document.getElementById("ov-ctl").innerHTML=`<span>Bar height</span>`+[["own","each state on its own scale"],["shared","one scale for all states"]].map(([k,l])=>`<label><input type="radio" name="ovsc" value="${k}" ${OV.scale===k?"checked":""}> ${l}</label>`).join("");
   document.querySelectorAll("input[name=ovsc]").forEach(i=>i.onchange=()=>{OV.scale=i.value;renderOverview()});
-  legend("ov-leg",[["Lobbying disclosures",css("--seq4"),"lobbying"],["Hearing testimony",css("--seq4"),"testimony"],["Committee analyses",css("--seq4"),"committee_analysis"]]);
+  legend("ov-leg",[...SGS.map(([k,l,c])=>[l,css(c)]),["Lobbying disclosures",css("--text-2"),"lobbying"],["Hearing testimony",css("--text-2"),"testimony"],["Committee analyses",css("--text-2"),"committee_analysis"]]);
+  const sgc=new Map((D.state_year_sg||[]).map(r=>[r[0]+r[1]+r[2],r.slice(3)]));
   const rows=[];states.forEach(st=>{const rs=allS.find(s=>s.state===st).regimes.filter(r=>RT==="all"||r===RT);if(rs.length)rows.push({st,rs})});
-  const peakOf=(st,rs)=>d3.max(rs.flatMap(rt=>years.map(y=>(cell.get(st+rt+y)||{}).org_positions||0)));
+  const used=D.state_year.filter(r=>rows.some(q=>q.st===r.state&&q.rs.includes(r.rt)));
+  const years=d3.range(d3.min(used,r=>r.yr),d3.max(used,r=>r.yr)+1);
+  const peakOf=(st,rs)=>d3.max(rs.flatMap(rt=>years.map(y=>(cell.get(st+rt+y)||{}).org_positions||0)))||1;
   const gmax=d3.max(rows,r=>peakOf(r.st,r.rs))||1;
-  const H=m.t+d3.sum(rows,r=>r.rs.length*rh+gap)+m.b;
-  const svg=d3.select("#"+el).html("").append("svg").attr("width",W).attr("height",H);
-  years.forEach((y,i)=>{if(y%5===0)svg.append("text").attr("x",m.l+i*cw+cw/2).attr("y",11).attr("text-anchor","middle").text(y)});
-  let y0=m.t;
-  rows.forEach(({st,rs})=>{const g=svg.append("g").attr("transform",`translate(0,${y0})`),peak=peakOf(st,rs),ymax=OV.scale==="own"?peak:gmax;
-    const a=g.append("a").attr("href",href("state",st)).attr("class","q");
-    a.append("text").attr("x",m.l-8).attr("y",rs.length*rh/2+4).attr("text-anchor","end").text(STATE_NAMES[st]);
-    g.append("text").attr("x",W-m.r+6).attr("y",10).style("font-size","10px").style("fill","var(--text-3)").text(d3.format(".2~s")(peak));
-    rs.forEach((rt,k)=>{const base=(k+1)*rh-2;
-      g.append("line").attr("x1",m.l).attr("x2",W-m.r).attr("y1",base+.5).attr("y2",base+.5).attr("stroke","var(--faint)");
-      years.forEach((y,i)=>{const r=cell.get(st+rt+y);if(!r)return;const h=Math.max(1,(rh-4)*r.org_positions/ymax);
-      g.append("rect").attr("x",m.l+i*cw+1).attr("y",base-h).attr("width",Math.max(1,cw-2)).attr("height",h).attr("fill",paint(css("--seq4"),rt))
-        .on("mousemove",e=>showTip(e,`<div class="t">${STATE_NAMES[st]} ${y} · ${RTS.find(q=>q[0]===rt)[1].toLowerCase()}</div><div class="m">Organization positions <b>${fmt(r.org_positions)}</b></div><div class="m">Organizations <b>${fmt(r.orgs)}</b> · bills <b>${fmt(r.bills)}</b></div>`)).on("mouseleave",hideTip)})});
-    y0+=rs.length*rh+gap});
+  const host=document.getElementById(el);host.innerHTML="";host.className="grid g2";
+  rows.forEach(({st,rs})=>{const d=document.createElement("div");d.innerHTML=`<div class="panel-t"><a class="q" href="${href("state",st)}">${STATE_NAMES[st]}</a></div>`;host.appendChild(d);
+    const W=Math.max(240,d.clientWidth||400),H=120,m={t:6,r:6,b:18,l:36};
+    const x=d3.scaleBand(years,[m.l,W-m.r]).padding(.15),xi=d3.scaleBand(rs,[0,x.bandwidth()]).padding(rs.length>1?.06:0);
+    const y=d3.scaleLinear().domain([0,OV.scale==="own"?peakOf(st,rs):gmax]).nice().range([H-m.b,m.t]);
+    const svg=d3.select(d).append("svg").attr("width",W).attr("height",H);
+    axes(svg,x,y,W,H,m,{yticks:2,xticks:years.filter(v=>v%5===0)});
+    rs.forEach(rt=>years.forEach(yr=>{const r=cell.get(st+rt+yr);if(!r||!r.org_positions)return;const v=sgc.get(st+rt+yr)||[0,0,0,0,r.org_positions];
+      const g=svg.append("g").on("mousemove",e=>showTip(e,`<div class="t">${STATE_NAMES[st]} ${yr} · ${RTS.find(q=>q[0]===rt)[1].toLowerCase()}</div><div class="m">Organization positions <b>${fmt(r.org_positions)}</b></div>`+SGS.map(([k,l],i)=>v[i]?`<div class="m">${swatch(sgColor(k),rt)}${l} <b>${fmt(v[i])}</b></div>`:"").join("")+`<div class="m">Organizations <b>${fmt(r.orgs)}</b> · bills <b>${fmt(r.bills)}</b></div>`)).on("mouseleave",hideTip);
+      let acc=0;SGS.forEach(([k],i)=>{if(!v[i])return;g.append("rect").attr("x",x(yr)+xi(rt)).attr("width",xi.bandwidth()).attr("y",y(acc+v[i])).attr("height",y(acc)-y(acc+v[i])).attr("fill",paint(sgColor(k),rt));acc+=v[i]})}))});
   document.getElementById("ov-topics").innerHTML=topicsSorted().map(c=>`<div>${topicTag(c)}</div>`).join("");
   const by=(st,rt)=>S.find(s=>s.state===st&&s.rt===rt);const ball=Object.fromEntries(D.bills_total.map(r=>[r.state,r.bills_all]));
   const span=r=>r?`${r.y0}–${r.y1}`:"";const n=r=>r?fmt(r.org_positions):"";
