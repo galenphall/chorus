@@ -1251,7 +1251,7 @@ const band=(x,lo,hi,y)=>lo==null?"":`<line x1="${x(lo).toFixed(1)}" x2="${x(hi).
 function scoreBar(s,lo,hi,w=80){const x=v=>3+(v+1)/2*(w-6);
   return `<svg width="${w}" height="11" style="vertical-align:-1px;margin-left:6px" aria-hidden="true"><line x1="3" x2="${w-3}" y1="5.5" y2="5.5" stroke="${css("--text-3")}" stroke-width=".8"/><line x1="${x(0)}" x2="${x(0)}" y1="1" y2="10" stroke="${css("--text-3")}"/>${s==null?"":band(x,lo,hi,5.5)+`<rect x="${(x(s)-3.5).toFixed(1)}" y="2" width="7" height="7" fill="${css("--text")}"/>`}</svg>`}
 function legKey(el){const w=300,x=v=>3+(v+1)/2*(w-6);
-   document.getElementById(el).innerHTML=`<span>Score</span><svg width="${w}" height="30"><line x1="3" x2="${w-3}" y1="6" y2="6" stroke="${css("--text-3")}" stroke-width=".8"/>`+
+   document.getElementById(el).innerHTML=`<span>Legend</span><svg width="${w}" height="30"><line x1="3" x2="${w-3}" y1="6" y2="6" stroke="${css("--text-3")}" stroke-width=".8"/>`+
      [[-1,"−1 always against"],[0,"0 chance"],[1,"+1 always with"]].map(([v,l])=>`<line x1="${x(v)}" x2="${x(v)}" y1="1" y2="11" stroke="${css("--text-3")}"/><text x="${x(v)}" y="25" text-anchor="${v<0?"start":v>0?"end":"middle"}" style="font-size:11px">${l}</text>`).join("")+
      band(x,.2,.75,6)+`<rect x="${x(.5)-3.5}" y="2.5" width="7" height="7" fill="${css("--text")}"/></svg><span style="margin-left:14px">▬ 90% credible range</span>`}
 // one Score/Votes/Bills group of cells (score with its band; "·" = no votes in this stage group)
