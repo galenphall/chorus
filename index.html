@@ -472,8 +472,9 @@ const fnv=s=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(s)){h^=b;
 const shardPath=(kind,id)=>{const st=String(id).slice(0,2),n=((D.meta.shards||{})[kind]||{})[st];if(!n)return null;return `data/${kind}/${st}/${fnv(String(id))%n}.json`};
 async function load(kind,id){const k=kind+"/"+id;if(CACHE[k])return CACHE[k];
   if(kind==="state"){CACHE[k]=await getJSON(`data/state/${id}.json`);return CACHE[k]}
-  const p=shardPath(kind,id);if(!p)throw new Error("no shard");if(!CACHE[p])CACHE[p]=getJSON(p);const sh=await CACHE[p];
-  if(!sh[id])throw new Error("not found");return sh[id]}
+  const p=shardPath(kind,id);if(!p)throw new Error("no shard");if(!CACHE[p])CACHE[p]=getJSON(p);const st=String(id).slice(0,2);
+  const [sh,L]=await Promise.all([CACHE[p],loadLut(st)]);if(!sh[id])throw new Error("not found");const r=sh[id];
+  return kind==="bill"?fillBill(r,L):kind==="org"?fillOrg(r,L):kind==="orgpos"?fillOrgpos(r,L,st):r}
 const RTC={l:"lobbying",t:"testimony",c:"committee_analysis",a:"all"},SGC={s:"support",o:"oppose",a:"amend",n:"neutral",u:"unlisted"};
 const unpack=(cols,rows)=>(rows||[]).map(r=>Array.isArray(r)?Object.fromEntries(cols.map((c,i)=>[c,r[i]])):r);
 const fixRow=o=>{if(typeof o.rt==="string"&&o.rt.length===1)o.rt=RTC[o.rt];if(typeof o.sg==="string"&&o.sg.length===1)o.sg=SGC[o.sg];if("joint" in o)o.joint=!!o.joint;return o};
@@ -486,6 +487,46 @@ function apply(kind,j,extra){
   else{D.org=j.core;D.org_year_sg=unpack(COLS.org_year_sg,j.org_year_sg).map(fixRow);D.org_topic_sg=unpack(COLS.org_topic_sg,j.org_topic_sg).map(fixRow);
     ["org_partners","org_partner_sector"].forEach(k=>D[k]=j[k]||[]);D.org_similar=j.similar||[];
     const all=unpackOrgpos(j.core.state,extra||[]);D.org_npos=all.length;D.org_recent=all.slice(0,40);OP.id=j.core.id;OP.all=all;OP.open=false}}
+// task 271: records carry ids only; the bill and organization text they refer to is in data/lut/<ST>/ (bills: [bill_number,
+// session_year, title, topic, outcome, url]; orgs: [name, joint, sector, otype]); legislator names come from data/legdir/<ST>.
+// The fill functions put that text back, in place, exactly as the build wrote it before, so the rest of the page is unchanged.
+// They only add what is missing: a full record (older data) passes through as it is. Model-made; not checked by a person.
+const LUT0={bills:{},orgs:{}};
+function loadLut(st){if(!D.meta.lut)return Promise.resolve(LUT0);const k="lut/"+st;
+  if(!CACHE[k])CACHE[k]=Promise.all([getJSON(`data/lut/${st}/bills.json`),getJSON(`data/lut/${st}/orgs.json`)]).then(([bills,orgs])=>({bills,orgs})).catch(e=>{delete CACHE[k];throw e});
+  return CACHE[k]}
+function legNames(st){const k="legnames/"+st;
+  if(!CACHE[k])CACHE[k]=getJSON(`data/legdir/${st}.json`).then(rows=>Object.fromEntries(rows.map(r=>[r[0],[r[1],r[2]]]))).catch(e=>{delete CACHE[k];throw e});
+  return CACHE[k]}
+const lutB=(L,id)=>L.bills[id]||[],lutO=(L,id)=>L.orgs[id]||[];
+// organization position titles are cut as the build cuts them (DuckDB: characters = code points; rtrim strips spaces only)
+const cutTitle=t=>{if(t==null)return t;const c=[...t];return c.length>110?c.slice(0,107).join("").replace(/ +$/,"")+"…":t};
+const urlTail=u=>u==null?u:u.replace(/^https:\/\/legiscan.com\/[A-Z][A-Z]\/bill\//,"");
+const expandBillId=(st,s)=>{const m=/^([A-Z]+)_(\d+)_(.+)$/.exec(s);return m?`${st}_${m[1]}_${m[2].padStart(10,"0")}_${m[3]}`:s};
+function fillBill(rec,L){
+  if(rec.similar)rec.similar=rec.similar.map(s=>{if("title" in s)return s;const b=lutB(L,s.id);
+    return {rt:s.rt,id:s.id,bill_number:b[0],yr:b[1],title:b[2],topic:b[3],outcome:b[4],url:b[5],score:s.score,shared:s.shared}});
+  if(rec.positions)rec.positions=rec.positions.map(p=>{if(p.length!==8)return p;const o=lutO(L,p[0]);return [p[0],o[0],o[1],o[2],o[3],...p.slice(1)]});
+  return rec}
+function fillOrg(rec,L){
+  if(rec.org_partners)rec.org_partners=rec.org_partners.map(p=>{if("name" in p)return p;const o=lutO(L,p.id);
+    return {rt:p.rt,id:p.id,name:o[0],sector:o[2],otype:o[3],same:p.same,opp:p.opp}});
+  if(rec.similar)rec.similar=rec.similar.map(s=>{if("name" in s)return s;const o=lutO(L,s.id);
+    return {rt:s.rt,id:s.id,name:o[0],sector:o[2],score:s.score,shared:s.shared}});
+  return rec}
+function fillOrgpos(rows,L,st){
+  for(let i=0;i<rows.length;i++){const r=rows[i];if(r.length!==4)continue;const b=lutB(L,expandBillId(st,r[0]));
+    rows[i]=[r[0],r[1],cutTitle(b[2]),b[3]??"UNK",r[2],b[4],urlTail(b[5]),r[3]]}
+  return rows}
+function fillLegPage(pg,L){
+  for(const t of Object.values(pg.t||{}))t.rows=t.rows.map(r=>r.length!==11?r:[r[0],lutO(L,r[0])[0]??null,...r.slice(1)]);
+  return pg}
+function fillLegVotes(v,L){
+  if(v.bills)v.bills=v.bills.map(b=>Array.isArray(b)?b:[b,lutB(L,b)[2]??null]);
+  return v}
+function fillOrgleg(rec,LD){
+  for(const t of Object.values(rec||{}))t.rows=t.rows.map(r=>{if(r.length!==11)return r;const l=LD[r[0]]||[null,null];return [r[0],l[0],l[1],...r.slice(1)]});
+  return rec}
 const regimesOf=st=>(D.states.find(s=>s.state===st&&s.rt==="all")||{regimes:[]}).regimes;
 async function route(){
   // only the state carries from page to page: every other selection starts fresh on each page
@@ -1232,8 +1273,8 @@ const chName=(st,ch)=>ch==="S"?"Senate":ch==="U"?"Legislature":["CA","NJ","WI"].
 const runsText=(st,runs)=>(runs||[]).map(([ch,a,b])=>`${chName(st,ch)} ${a===b?a:a+"–"+b}`).join(", ");
 async function loadLeg(kind,id){if(!LG.meta)LG.meta=await getJSON("data/leg/meta.json");
   const st=String(id).slice(0,2),n=(LG.meta[kind==="p"?"pages":"votes"]||{})[st];if(!n)throw new Error("no shard");
-  const p=`data/leg/${st}/${kind}${fnv(String(id))%n}.json`;if(!CACHE[p])CACHE[p]=getJSON(p);const sh=await CACHE[p];
-  if(!sh[id])throw new Error("not found");return sh[id]}
+  const p=`data/leg/${st}/${kind}${fnv(String(id))%n}.json`;if(!CACHE[p])CACHE[p]=getJSON(p);const [sh,L]=await Promise.all([CACHE[p],loadLut(st)]);
+  if(!sh[id])throw new Error("not found");return kind==="p"?fillLegPage(sh[id],L):fillLegVotes(sh[id],L)}
 const scoreTxt=s=>{if(s==null)return "–";const t=Math.abs(s).toFixed(2);return t==="0.00"?t:(s>0?"+":"−")+t};
 // score mark: a square on a -1 to 1 line with a tick at 0; the 90% credibility band as a thick line behind the square
 const band=(x,lo,hi,y)=>lo==null?"":`<line x1="${x(lo).toFixed(1)}" x2="${x(hi).toFixed(1)}" y1="${y}" y2="${y}" stroke="${css("--text-2")}" stroke-width="3"/>`;
@@ -1301,7 +1342,7 @@ function drawLegDir(){
 // data/orgleg/<ST>/p<k>.json {org id: {record type: {n, rows: [leg id, name, party, committee score, lo, hi, votes, bills, floor ...]}}}
 async function drawOrgLegs(O){const host=document.getElementById("o-legs"),blk=host.closest(".block"),id=CUR.org||O.id;
   let T=null;try{if(!LG.meta)LG.meta=await getJSON("data/leg/meta.json");const st=String(id).slice(0,2),n=(LG.meta.orgleg||{})[st];
-    if(n){const p=`data/orgleg/${st}/p${fnv(String(id))%n}.json`;if(!CACHE[p])CACHE[p]=getJSON(p);T=(await CACHE[p])[id]}}catch(e){T=null}
+    if(n){const p=`data/orgleg/${st}/p${fnv(String(id))%n}.json`;if(!CACHE[p])CACHE[p]=getJSON(p);T=(await CACHE[p])[id];if(T)fillOrgleg(T,await legNames(st))}}catch(e){T=null}
   if((CUR.org||O.id)!==id)return;
   const rl=rtList(),rts=T?LRT.filter(([rt])=>T[rt]&&rl.some(r=>r[0]===rt)):[];
   blk.style.display=rts.length?"":"none";if(!rts.length)return;
