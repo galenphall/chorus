@@ -149,6 +149,14 @@ td.strip{padding:2px 8px;line-height:0}
 .tsel{border:0;background:var(--bg);color:var(--text-2);font:15px "Source Serif 4",Georgia,serif;padding:0 0 2px;cursor:pointer;border-bottom:2px solid transparent;outline:none;field-sizing:content}
 .tsel.on{color:var(--text);border-bottom-color:var(--rule)}
 .tbtn.item{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt td.n{white-space:nowrap}
+.lt tr.clk:hover td{background:var(--mid)}
+.lt td.org::before{content:"▸";display:inline-block;width:14px;color:var(--text-3)}
+.lt tr.open td.org::before{content:"▾"}
+.lt tr.gap td{color:var(--text-3);text-align:center;border-top:1px solid var(--faint);border-bottom:1px solid var(--faint)}
+.lt tr.drill>td{padding:4px 0 14px 22px}
+.lt .scroll{max-height:360px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.lt .scroll table{font-size:13px}
 .tbtn.item small{font:12px "Source Sans 3",sans-serif;color:var(--text-3);margin-right:4px}
 </style>
 </head>
@@ -161,9 +169,11 @@ td.strip{padding:2px 8px;line-height:0}
     <select class="tsel" id="stpick" aria-label="Choose a state"></select>
     <button class="tbtn" data-v="bills">Bills</button>
     <button class="tbtn" data-v="orgs">Organizations</button>
+    <button class="tbtn" data-v="legs">Legislators</button>
     <button class="tbtn" data-v="search">Search</button>
     <button class="tbtn item" data-v="bill" hidden></button>
     <button class="tbtn item" data-v="org" hidden></button>
+    <button class="tbtn item" data-v="leg" hidden></button>
   </nav>
   <div class="rtsw" id="rtsw">
     <button data-rt="all" class="on">All records</button>
@@ -289,6 +299,25 @@ td.strip{padding:2px 8px;line-height:0}
   <div class="block"><h2>Similar bills</h2><table id="b-similar"></table></div>
 </section>
 
+<section class="view" id="v-legs">
+  <h1 id="lg-title"></h1>
+  <div id="lg-state">
+    <div class="block" style="margin-top:14px">
+      <div class="qbox"><label>Name <input id="lg-q" type="search" autocomplete="off" spellcheck="false"></label>
+        <label>Party <select id="lg-pty"></select></label><label>Chamber <select id="lg-ch"></select></label></div>
+      <p class="facts" id="lg-count" style="margin-top:10px"></p>
+      <table id="lg-table"></table><div class="ctl" style="margin-top:6px"><button class="linkbtn" id="lg-more"></button></div></div>
+  </div>
+  <div id="lg-all"><div class="block"><h2>States</h2><table id="lg-states"></table></div></div>
+</section>
+
+<section class="view" id="v-leg">
+  <h1 id="l-title"></h1>
+  <p class="facts" id="l-facts"></p>
+  <div class="rtslot"></div>
+  <div class="block"><div class="legend" id="l-key"></div><div id="l-tables"></div></div>
+</section>
+
 <section class="view" id="v-search">
   <h1>Search organizations</h1>
   <div class="qbox"><label>Organization name <input id="q" type="search" autocomplete="off" spellcheck="false"></label>
@@ -312,6 +341,7 @@ td.strip{padding:2px 8px;line-height:0}
     <div class="block"><h2>Closest allies</h2><table id="o-allies"></table></div>
     <div class="block"><h2>Most frequent opponents</h2><table id="o-opps"></table></div>
   </div>
+  <div class="block"><h2>Legislators</h2><div class="legend" id="o-legkey"></div><div id="o-legs"></div></div>
   <div class="block"><h2>Similar organizations</h2><table id="o-similar"></table></div>
   <div class="block"><h2 id="o-recent-h">Recent positions</h2><div class="scroll"><table id="o-recent"></table></div>
     <div class="ctl" style="margin-top:6px"><button class="linkbtn" id="o-more"></button></div></div>
@@ -436,9 +466,9 @@ const rtList=()=>(RT==="all"?RTS:RTS.filter(r=>r[0]===RT)).filter(r=>!AVAIL||AVA
 const rtWord=rt=>rt==="all"?"all records":RTSHORT[rt].toLowerCase();
 
 // ---------------------------------------------------------------- navigation
-const views=["overview","state","bill","org","search","topic","orgs","bills"];let cur="overview";
-const RENDER={bills:renderBills,orgs:renderOrgs,topic:renderTopic,overview:renderOverview,state:renderState,bill:renderBill,org:renderOrg,search:renderSearch};
-const CUR={state:null,bill:null,org:null},CACHE={};   // nothing chosen until the visitor opens a page
+const views=["overview","state","bill","org","search","topic","orgs","bills","legs","leg"];let cur="overview";
+const RENDER={legs:renderLegs,leg:renderLeg,bills:renderBills,orgs:renderOrgs,topic:renderTopic,overview:renderOverview,state:renderState,bill:renderBill,org:renderOrg,search:renderSearch};
+const CUR={state:null,bill:null,org:null,leg:null},CACHE={};   // nothing chosen until the visitor opens a page
 // data files are gzip-compressed JSON (<file>.json.gz), decompressed here; a host that already decompressed them also works
 async function getJSON(path){const r=await fetch(path+".gz",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);const buf=new Uint8Array(await r.arrayBuffer());
   const gz=buf[0]===0x1f&&buf[1]===0x8b,txt=gz?await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(buf);return JSON.parse(txt)}
@@ -464,13 +494,23 @@ function apply(kind,j,extra){
 const regimesOf=st=>(D.states.find(s=>s.state===st&&s.rt==="all")||{regimes:[]}).regimes;
 async function route(){
   // only the state carries from page to page: every other selection starts fresh on each page
-  RT="all";OM.open=false;OD.natAll=false;OD.zoom=null;OD.f={q:"",sec:"",ind:"",typ:""};OD.shown=100;BL.f={q:"",tp:"",out:"",yr:""};BL.shown=100;SC.st=null;
+  RT="all";OM.open=false;OD.natAll=false;OD.zoom=null;OD.f={q:"",sec:"",ind:"",typ:""};OD.shown=100;BL.f={q:"",tp:"",out:"",yr:""};BL.shown=100;SC.st=null;LG.f={q:"",pty:"",ch:""};LG.shown=100;LG.all50={};LG.openRows=new Set();
   const [kind,id,id2]=(location.hash.slice(1)||"overview").split("/");
   if(kind==="orgs"){
     const st=PAGE_STATES.includes(id)?id:"";
     try{if(st){if(OD.st!==st){OD.zoom=null;OD.rows=await getJSON(`data/orgdir/${st}.json`);OD.f={q:"",sec:"",ind:"",typ:""};OD.shown=100}}else if(!OD.all)OD.all=await getJSON("data/orgdir/all.json")}
     catch(e){document.querySelectorAll("section.view").forEach(x=>x.classList.remove("on"));const v=document.getElementById("v-orgs");v.classList.add("on");v.querySelector("h1").textContent="No organizations page";return}
     OD.st=st;go("orgs");scrollTo(0,0);return}
+  if(kind==="legs"){
+    const st=PAGE_STATES.includes(id)?id:"";
+    try{if(st){if(LG.st!==st)LG.rows=await getJSON(`data/legdir/${st}.json`)}else if(!LG.all)LG.all=await getJSON("data/legdir/all.json")}
+    catch(e){document.querySelectorAll("section.view").forEach(x=>x.classList.remove("on"));const v=document.getElementById("v-legs");v.classList.add("on");v.querySelector("h1").textContent="No legislators page";return}
+    LG.st=st;go("legs");scrollTo(0,0);return}
+  if(kind==="leg"){
+    const want=decodeURIComponent(id||CUR.leg||"");if(!want){location.replace("#overview");return}
+    try{LG.page=await loadLeg("p",want);LG.id=want;CUR.leg=want}
+    catch(e){document.querySelectorAll("section.view").forEach(x=>x.classList.remove("on"));const v=document.getElementById("v-leg");v.classList.add("on");v.querySelector("h1").textContent="No page for this legislator";return}
+    go("leg");scrollTo(0,0);return}
   if(kind==="topic"){location.replace(topicHref(id,PAGE_STATES.includes(id2)?id2:""));return}   // old topic addresses
   const TOPS=D.meta.topics||[];
   if(kind==="bills"&&!TOPS.includes(id)&&!TOPS.includes(id2)){
@@ -494,7 +534,7 @@ async function route(){
 addEventListener("hashchange",route);
 function placeSwitch(v){const slot=document.querySelector(`#v-${v} .rtslot`);if(slot)slot.appendChild(document.getElementById("rtsw"));
   document.documentElement.style.setProperty("--hh",document.querySelector("header.top").offsetHeight+"px")}
-function go(v){cur=v;placeSwitch(v);AVAIL=v==="overview"||v==="search"?null:v==="topic"?(TP.st?regimesOf(TP.st):null):v==="orgs"?(OD.st?regimesOf(OD.st):null):v==="bills"?(BL.st?regimesOf(BL.st):null):regimesOf(String(CUR[v]).slice(0,2));views.forEach(x=>document.getElementById("v-"+x).classList.toggle("on",x===v));
+function go(v){cur=v;placeSwitch(v);AVAIL=v==="overview"||v==="search"?null:v==="topic"?(TP.st?regimesOf(TP.st):null):v==="orgs"?(OD.st?regimesOf(OD.st):null):v==="bills"?(BL.st?regimesOf(BL.st):null):v==="legs"?null:v==="leg"?RTS.map(r=>r[0]).filter(rt=>LG.page.t[rt]):regimesOf(String(CUR[v]).slice(0,2));views.forEach(x=>document.getElementById("v-"+x).classList.toggle("on",x===v));
   // record types the state in view doesn't have: hidden from the switch; if one was selected, back to all records (otherwise the page would be empty)
   if(AVAIL&&RT!=="all"&&!AVAIL.includes(RT))RT="all";
   document.querySelectorAll("#rtsw button[data-rt]").forEach(b=>{const k=b.dataset.rt;b.style.display=k==="all"||!AVAIL||AVAIL.includes(k)?"":"none";b.classList.toggle("on",k===RT)});
@@ -502,15 +542,16 @@ function go(v){cur=v;placeSwitch(v);AVAIL=v==="overview"||v==="search"?null:v===
 // header: a state picker, then the bill and organization last opened (hidden until one has been opened)
 const STPICK=document.getElementById("stpick");
 STPICK.innerHTML=`<option value="-" hidden>State</option><option value="">All states</option>`+PAGE_STATES.slice().sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(st=>`<option value="${st}">${STATE_NAMES[st]}</option>`).join("");
-STPICK.onchange=()=>{const v=STPICK.value;if(v==="-")return;location.hash=cur==="orgs"?"#orgs"+(v?"/"+v:""):cur==="bills"?"#bills"+(v?"/"+v:""):cur==="topic"?topicHref(TP.c,v):v?href("state",v):"#overview"};
+STPICK.onchange=()=>{const v=STPICK.value;if(v==="-")return;location.hash=cur==="orgs"?"#orgs"+(v?"/"+v:""):cur==="bills"?"#bills"+(v?"/"+v:""):cur==="topic"?topicHref(TP.c,v):cur==="legs"?"#legs"+(v?"/"+v:""):v?href("state",v):"#overview"};
 const topicsSorted=()=>(D.meta.topics||[]).slice().sort((a,b)=>TOPIC[a].localeCompare(TOPIC[b]));
-function navTabs(v){STPICK.value=v==="state"?CUR.state:v==="bill"?String(CUR.bill).slice(0,2):v==="org"?(D.org&&D.org.state)||"":v==="topic"?TP.st:v==="orgs"?OD.st:v==="bills"?BL.st:v==="search"?(QS.st||"-"):"";STPICK.classList.toggle("on",v==="state"||v==="overview");
+function navTabs(v){STPICK.value=v==="state"?CUR.state:v==="bill"?String(CUR.bill).slice(0,2):v==="org"?(D.org&&D.org.state)||"":v==="topic"?TP.st:v==="orgs"?OD.st:v==="bills"?BL.st:v==="legs"?LG.st:v==="leg"?String(CUR.leg).slice(0,2):v==="search"?(QS.st||"-"):"";STPICK.classList.toggle("on",v==="state"||v==="overview");
   const tb=k=>document.querySelector(`#tabs .tbtn[data-v="${k}"]`),b=tb("bill"),o=tb("org");
   b.hidden=!CUR.bill;if(CUR.bill){b.innerHTML=`<small>Bill</small>${esc(billLabel({id:CUR.bill}))}`;b.title=billLabel({id:CUR.bill})}
-  o.hidden=!CUR.org;if(CUR.org&&D.org){o.innerHTML=`<small>Organization</small>${esc(title(D.org.name))}`;o.title=title(D.org.name)}}
-document.querySelectorAll("#tabs .tbtn").forEach(b=>b.onclick=()=>{const v=b.dataset.v;location.hash=v==="search"?"#search"+(QS.q?"/"+encodeURIComponent(QS.q):""):v==="orgs"||v==="bills"?"#"+v+(ctxState()?"/"+ctxState():""):CUR[v]?href(v,CUR[v]):"#"+v});
+  o.hidden=!CUR.org;if(CUR.org&&D.org){o.innerHTML=`<small>Organization</small>${esc(title(D.org.name))}`;o.title=title(D.org.name)}
+  const l=tb("leg");l.hidden=!CUR.leg;if(CUR.leg&&LG.page){l.innerHTML=`<small>Legislator</small>${esc(LG.page.name||CUR.leg)}`;l.title=LG.page.name||""}}
+document.querySelectorAll("#tabs .tbtn").forEach(b=>b.onclick=()=>{const v=b.dataset.v;location.hash=v==="search"?"#search"+(QS.q?"/"+encodeURIComponent(QS.q):""):v==="orgs"||v==="bills"||v==="legs"?"#"+v+(ctxState()?"/"+ctxState():""):CUR[v]?href(v,CUR[v]):"#"+v});
 // the state of the page in view ("" on all-states pages)
-const ctxState=()=>cur==="state"?CUR.state:cur==="bill"?String(CUR.bill).slice(0,2):cur==="org"?(D.org&&D.org.state)||"":cur==="topic"?TP.st:cur==="orgs"?OD.st:cur==="bills"?BL.st:"";
+const ctxState=()=>cur==="state"?CUR.state:cur==="bill"?String(CUR.bill).slice(0,2):cur==="org"?(D.org&&D.org.state)||"":cur==="topic"?TP.st:cur==="orgs"?OD.st:cur==="bills"?BL.st:cur==="legs"?LG.st:cur==="leg"?String(CUR.leg).slice(0,2):"";
 const showBlock=(id,on)=>{const el=document.getElementById(id);if(el)(el.closest(".block")||el).style.display=on?"":"none"};
 document.querySelectorAll("#rtsw button[data-rt]").forEach(b=>b.onclick=()=>{RT=b.dataset.rt;document.querySelectorAll("#rtsw button[data-rt]").forEach(x=>x.classList.toggle("on",x===b));go(cur)});
 function headerSwatches(){document.getElementById("sw-l").innerHTML=swatch(css("--text-2"),"lobbying");document.getElementById("sw-t").innerHTML=swatch(css("--text-2"),"testimony");document.getElementById("sw-c").innerHTML=swatch(css("--text-2"),"committee_analysis")}
@@ -843,7 +884,7 @@ function renderBill(){
 
 // ---------------------------------------------------------------- ORG
 function renderOrg(){
-  const O=D.org;
+  const O=D.org;drawOrgLegs(O);
   document.getElementById("o-title").textContent=title(O.name);
   document.getElementById("o-labels").innerHTML=[stateLink(O.state),OTYPE[O.otype],SECTOR[O.sector],O.industry&&title(O.industry),O.national_name&&`affiliate of the ${esc(O.national_name)}`].filter(Boolean).join(" · ");
   const ys=D.org_year_sg,tot=(rt,sg)=>d3.sum(ys.filter(r=>r.rt===rt&&(!sg||r.sg===sg)),r=>r.n),yr=rt=>d3.extent(ys.filter(r=>r.rt===rt),r=>r.yr);
@@ -1191,6 +1232,97 @@ function renderTopic(){
   document.getElementById("tp-bills").innerHTML=`<tr><th>Bill</th><th>Title</th><th>Outcome</th><th class="n">Organizations</th><th class="n">Support</th><th class="n">Oppose</th></tr>`+
     (tb.length?tb.map(b=>`<tr><td class="nm">${billLink(b)}${lsLink(b)}</td><td>${esc(b.title)}</td><td>${outcomeTag(b.outcome)}</td><td class="n">${fmt(b.orgs)}</td><td class="n">${fmt(b.sup)}</td><td class="n">${fmt(b.opp)}</td></tr>`).join(""):`<tr><td class="muted" colspan="6">None</td></tr>`);
 }
+
+// ---------------------------------------------------------------- LEGISLATORS (#legs all states; #legs/<ST> directory; #leg/<ST>_<people_id> one legislator)
+// data/leg/meta.json: shard counts; data/leg/<ST>/p<k>.json pages and v<k>.json the votes behind each listed organisation
+// (k = FNV-1a(id) mod count); data/legdir/<ST>.json directory rows [id, name, party, chamber runs, first year, last year]
+const LG={st:null,rows:null,all:null,f:{q:"",pty:"",ch:""},shown:100,id:null,page:null,meta:null,all50:{},openRows:new Set()};
+const PARTY={D:"Democrat",R:"Republican",I:"Independent",L:"Libertarian",N:"Nonpartisan"};
+const LRT=[["lobbying","Lobbying"],["testimony","Testimony"],["committee_analysis","Committee analyses"]];
+const chName=(st,ch)=>ch==="S"?"Senate":ch==="U"?"Legislature":["CA","NJ","WI"].includes(st)?"Assembly":"House";
+const runsText=(st,runs)=>(runs||[]).map(([ch,a,b])=>`${chName(st,ch)} ${a===b?a:a+"–"+b}`).join(", ");
+async function loadLeg(kind,id){if(!LG.meta)LG.meta=await getJSON("data/leg/meta.json");
+  const st=String(id).slice(0,2),n=(LG.meta[kind==="p"?"pages":"votes"]||{})[st];if(!n)throw new Error("no shard");
+  const p=`data/leg/${st}/${kind}${fnv(String(id))%n}.json`;if(!CACHE[p])CACHE[p]=getJSON(p);const sh=await CACHE[p];
+  if(!sh[id])throw new Error("not found");return sh[id]}
+const scoreTxt=s=>{if(s==null)return "–";const t=Math.abs(s).toFixed(2);return t==="0.00"?t:(s>0?"+":"−")+t};
+// score mark: a square on a -1 to 1 line with a tick at 0; the 90% credibility band as a thick line behind the square
+const band=(x,lo,hi,y)=>lo==null?"":`<line x1="${x(lo).toFixed(1)}" x2="${x(hi).toFixed(1)}" y1="${y}" y2="${y}" stroke="${css("--text-2")}" stroke-width="3"/>`;
+function scoreBar(s,lo,hi,w=80){const x=v=>3+(v+1)/2*(w-6);
+  return `<svg width="${w}" height="11" style="vertical-align:-1px;margin-left:6px" aria-hidden="true"><line x1="3" x2="${w-3}" y1="5.5" y2="5.5" stroke="${css("--text-3")}" stroke-width=".8"/><line x1="${x(0)}" x2="${x(0)}" y1="1" y2="10" stroke="${css("--text-3")}"/>${s==null?"":band(x,lo,hi,5.5)+`<rect x="${(x(s)-3.5).toFixed(1)}" y="2" width="7" height="7" fill="${css("--text")}"/>`}</svg>`}
+function legKey(el){const w=300,x=v=>3+(v+1)/2*(w-6);
+   document.getElementById(el).innerHTML=`<span>Score</span><svg width="${w}" height="30"><line x1="3" x2="${w-3}" y1="6" y2="6" stroke="${css("--text-3")}" stroke-width=".8"/>`+
+     [[-1,"−1 always against"],[0,"0 chance"],[1,"+1 always with"]].map(([v,l])=>`<line x1="${x(v)}" x2="${x(v)}" y1="1" y2="11" stroke="${css("--text-3")}"/><text x="${x(v)}" y="25" text-anchor="${v<0?"start":v>0?"end":"middle"}" style="font-size:11px">${l}</text>`).join("")+
+     band(x,.2,.75,6)+`<rect x="${x(.5)-3.5}" y="2.5" width="7" height="7" fill="${css("--text")}"/></svg><span style="margin-left:14px">▬ 90% credible range</span>`}
+// one Score/Votes/Bills group of cells (score with its band; "·" = no votes in this stage group)
+const legCell=(s,lo,hi,v,b)=>v?`<td class="n" title="${lo==null?"":"90% credible range "+scoreTxt(lo)+" to "+scoreTxt(hi)}">${scoreTxt(s)}${scoreBar(s,lo,hi)}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(b)}</td>`:`<td class="n">·</td><td class="n"></td><td class="n"></td>`;
+function renderLeg(){
+  const P=LG.page,st=String(LG.id).slice(0,2);
+  document.getElementById("l-title").textContent=P.name||LG.id;
+  document.getElementById("l-facts").innerHTML=[PARTY[P.party]||P.party||"Party not recorded",runsText(st,P.ch)||"Chamber not recorded",stateLink(st)].join(" · ");
+  legKey("l-key");
+  const host=document.getElementById("l-tables"),rl=rtList(),cols=8;
+  const rts=LRT.filter(([rt])=>P.t[rt]&&rl.some(r=>r[0]===rt));
+  if(!rts.length){host.innerHTML=`<p class="muted" style="font:14px 'Source Sans 3',sans-serif">No organization could be scored</p>`;return}
+  const row=(rt,r)=>`<tr class="clk${LG.openRows.has(rt+"|"+r[0])?" open":""}" data-rt="${rt}" data-o="${esc(r[0])}"><td class="org">${orgLink(r[0],r[1])}</td>${legCell(r[2],r[3],r[4],r[5],r[6])}${legCell(r[7],r[8],r[9],r[10],r[11])}</tr>`+
+    (LG.openRows.has(rt+"|"+r[0])?`<tr class="drill" data-for="${esc(rt+"|"+r[0])}"><td colspan="${cols-1}"></td></tr>`:"");
+  // up to 2 x 25 rows: all; up to 150 carried: top and bottom 25 with a fold for the rest; more: top and bottom 25 only
+  host.innerHTML=rts.map(([rt,lab])=>{const T=P.t[rt],R=T.rows,N=TOPNL,gap=h=>`<tr class="gap"><td colspan="${cols-1}">${h}</td></tr>`,rows=a=>a.map(r=>row(rt,r)).join("");
+    const body=T.n<=2*N?rows(R):R.length<T.n?rows(R.slice(0,N))+gap(`${fmt(T.n-2*N)} more not listed`)+rows(R.slice(-N))
+      :LG.all50[rt]?rows(R)+gap(`<button class="linkbtn" data-less="${rt}">Show the top and bottom ${N} only</button>`)
+      :rows(R.slice(0,N))+gap(`<button class="linkbtn" data-all="${rt}">Show all ${fmt(T.n)}</button>`)+rows(R.slice(-N));
+    return `<div class="block"><h2>${lab} <span class="muted" style="font-variant-caps:normal;letter-spacing:0;font-weight:400;font-size:14px">${fmt(T.n)} organizations</span></h2>
+      <div style="overflow-x:auto"><table class="lt"><tr><th rowspan="2" style="vertical-align:bottom">Organization</th><th class="grp" colspan="3">Committee votes</th><th class="grp" colspan="3">Floor votes</th></tr>
+      <tr><th class="n">Score</th><th class="n">Votes</th><th class="n">Bills</th><th class="n">Score</th><th class="n">Votes</th><th class="n">Bills</th></tr>${body}</table></div></div>`}).join("");
+  host.querySelectorAll("button[data-all]").forEach(b=>b.onclick=()=>{LG.all50[b.dataset.all]=true;renderLeg()});
+  host.querySelectorAll("button[data-less]").forEach(b=>b.onclick=()=>{LG.all50[b.dataset.less]=false;renderLeg()});
+  host.querySelectorAll("tr.clk").forEach(tr=>tr.onclick=e=>{if(e.target.closest("a"))return;const k=tr.dataset.rt+"|"+tr.dataset.o;
+    if(LG.openRows.has(k))LG.openRows.delete(k);else LG.openRows.add(k);renderLeg()});
+  host.querySelectorAll("tr.drill").forEach(tr=>{const [rt,oid]=tr.dataset.for.split("|");drawLegVotes(tr.firstElementChild,rt,oid)})}
+const TOPNL=25;
+const SIDE_L={"1":"For","-1":"Against"},SIDE_O={"1":"Support","-1":"Oppose"};
+async function drawLegVotes(td,rt,oid){const id=LG.id;td.innerHTML=`<span class="muted">…</span>`;
+  let V;try{V=await loadLeg("v",id)}catch(e){td.innerHTML=`<span class="muted">Votes not found</span>`;return}
+  if(LG.id!==id)return;
+  const rows=((V.v[rt]||{})[oid])||[];
+  td.innerHTML=`<div class="scroll"><table><tr><th>Bill</th><th>Title</th><th>Date</th><th>Vote</th><th>Legislator</th><th>Organization</th><th>Agreed</th></tr>`+
+    rows.map(([bi,d,sg,ls,os])=>{const [bid,ti]=V.bills[bi];return `<tr><td class="nm">${billLink({id:bid})}</td><td>${esc(ti||"")}</td><td class="nm">${d?d3.timeFormat("%b %-d, %Y")(parseD(d)):"–"}</td><td>${sg==="c"?"Committee":"Floor"}</td><td>${SIDE_L[ls]||ls}</td><td>${SIDE_O[os]||os}</td><td>${ls===os?"Yes":"No"}</td></tr>`}).join("")+`</table></div>`}
+function renderLegs(){
+  const st=LG.st;document.getElementById("lg-state").style.display=st?"":"none";document.getElementById("lg-all").style.display=st?"none":"";
+  document.getElementById("lg-title").textContent=st?`Legislators in ${STATE_NAMES[st]}`:"Legislators";
+  if(!st){const A=LG.all;document.getElementById("lg-states").innerHTML=`<tr><th>State</th><th class="n">Legislators</th></tr>`+
+    Object.keys(A).sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(s=>`<tr><td><a class="q" href="#legs/${s}">${STATE_NAMES[s]}</a></td><td class="n">${fmt(A[s])}</td></tr>`).join("");return}
+  const ps=[...new Set(LG.rows.map(r=>r[2]||""))].sort(),chs=[...new Set(LG.rows.flatMap(r=>r[3].map(x=>x[0])))].sort();
+  const pe=document.getElementById("lg-pty"),ce=document.getElementById("lg-ch"),qi=document.getElementById("lg-q");
+  pe.innerHTML=`<option value="">All</option>`+ps.map(p=>`<option value="${p}">${PARTY[p]||p||"Not recorded"}</option>`).join("");
+  ce.innerHTML=`<option value="">All</option>`+chs.map(c=>`<option value="${c}">${chName(st,c)}</option>`).join("");
+  let t=null;qi.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{LG.f.q=qi.value;LG.shown=100;drawLegDir()},200)};
+  pe.onchange=()=>{LG.f.pty=pe.value;LG.shown=100;drawLegDir()};ce.onchange=()=>{LG.f.ch=ce.value;LG.shown=100;drawLegDir()};
+  drawLegDir()}
+function drawLegDir(){
+  const f=LG.f,st=LG.st,toks=norm(f.q).split(" ").filter(Boolean);
+  document.getElementById("lg-pty").value=f.pty;document.getElementById("lg-ch").value=f.ch;const qi=document.getElementById("lg-q");if(qi.value!==f.q)qi.value=f.q;
+  const R=LG.rows.filter(r=>(!f.pty||(r[2]||"")===f.pty)&&(!f.ch||r[3].some(x=>x[0]===f.ch))&&(!toks.length||toks.every(t=>norm(r[1]).includes(t))));
+  document.getElementById("lg-count").innerHTML=`<b>${fmt(R.length)}</b> legislator${R.length===1?"":"s"}`;
+  document.getElementById("lg-table").innerHTML=`<tr><th>Name</th><th>Party</th><th>Chambers</th><th>Years</th></tr>`+
+    R.slice(0,LG.shown).map(r=>`<tr><td><a class="q" href="#leg/${r[0]}">${esc(r[1]||r[0])}</a></td><td>${PARTY[r[2]]||r[2]||"–"}</td><td>${runsText(st,r[3])||"–"}</td><td class="nm">${r[4]==null?"–":r[4]===r[5]?r[4]:r[4]+"–"+r[5]}</td></tr>`).join("");
+  const btn=document.getElementById("lg-more");btn.style.display=R.length>LG.shown?"":"none";btn.textContent=`Show ${fmt(Math.min(100,R.length-LG.shown))} more`;btn.onclick=()=>{LG.shown+=100;drawLegDir()}}
+
+// ---- organisation pages: the legislators most and least aligned with the organisation, one table per record type
+// data/orgleg/<ST>/p<k>.json {org id: {record type: {n, rows: [leg id, name, party, committee score, lo, hi, votes, bills, floor ...]}}}
+async function drawOrgLegs(O){const host=document.getElementById("o-legs"),blk=host.closest(".block"),id=CUR.org||O.id;
+  let T=null;try{if(!LG.meta)LG.meta=await getJSON("data/leg/meta.json");const st=String(id).slice(0,2),n=(LG.meta.orgleg||{})[st];
+    if(n){const p=`data/orgleg/${st}/p${fnv(String(id))%n}.json`;if(!CACHE[p])CACHE[p]=getJSON(p);T=(await CACHE[p])[id]}}catch(e){T=null}
+  if((CUR.org||O.id)!==id)return;
+  const rl=rtList(),rts=T?LRT.filter(([rt])=>T[rt]&&rl.some(r=>r[0]===rt)):[];
+  blk.style.display=rts.length?"":"none";if(!rts.length)return;
+  legKey("o-legkey");
+  const N=TOPNL,cols=8,row=r=>`<tr><td><a class="q" href="#leg/${r[0]}">${esc(r[1]||r[0])}</a></td><td>${PARTY[r[2]]||r[2]||"–"}</td>${legCell(r[3],r[4],r[5],r[6],r[7])}${legCell(r[8],r[9],r[10],r[11],r[12])}</tr>`;
+  host.innerHTML=rts.map(([rt,lab])=>{const t=T[rt],R=t.rows;
+    const body=t.n<=2*N?R.map(row).join(""):R.slice(0,N).map(row).join("")+`<tr class="gap"><td colspan="${cols}">${fmt(t.n-2*N)} more not listed</td></tr>`+R.slice(-N).map(row).join("");
+    return `<h3 style="margin:18px 0 6px">${lab} <span class="muted" style="font-weight:400;font-size:14px">${fmt(t.n)} legislators</span></h3>
+      <div style="overflow-x:auto"><table class="lt"><tr><th rowspan="2" style="vertical-align:bottom">Legislator</th><th rowspan="2" style="vertical-align:bottom">Party</th><th class="grp" colspan="3">Committee votes</th><th class="grp" colspan="3">Floor votes</th></tr>
+      <tr><th class="n">Score</th><th class="n">Votes</th><th class="n">Bills</th><th class="n">Score</th><th class="n">Votes</th><th class="n">Bills</th></tr>${body}</table></div>`}).join("")}
 
 // ---------------------------------------------------------------- SEARCH (organizations, including every name a merged organization was recorded under)
 const QS={q:"",st:"",idx:{}};
