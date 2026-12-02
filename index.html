@@ -1302,14 +1302,32 @@ function renderLeg(){
       :LG.all50[rt]?rows(R)+gap(`<button class="linkbtn" data-less="${rt}">Show the top and bottom ${N} only</button>`)
       :rows(R.slice(0,N))+gap(`<button class="linkbtn" data-all="${rt}">Show all ${fmt(T.n)}</button>`)+rows(R.slice(-N));
     return `<div class="block"><h2>${lab} <span class="muted" style="font-variant-caps:normal;letter-spacing:0;font-weight:400;font-size:14px">${fmt(T.n)} organizations</span></h2>
-      <div style="overflow-x:auto"><table class="lt"><tr><th rowspan="2" style="vertical-align:bottom">Organization</th><th class="grp" colspan="3">Committee votes</th><th class="grp" colspan="3">Floor votes</th></tr>
+      ${legSecHTML(P,rt)}<div style="overflow-x:auto"><table class="lt"><tr><th rowspan="2" style="vertical-align:bottom">Organization</th><th class="grp" colspan="3">Committee votes</th><th class="grp" colspan="3">Floor votes</th></tr>
       <tr><th class="n">Score</th><th class="n">Votes</th><th class="n">Bills</th><th class="n">Score</th><th class="n">Votes</th><th class="n">Bills</th></tr>${body}</table></div></div>`}).join("");
+  rts.forEach(([rt])=>["c","f"].forEach(sg=>drawLegSec(P,rt,sg)));
   host.querySelectorAll("button[data-all]").forEach(b=>b.onclick=()=>{LG.all50[b.dataset.all]=true;renderLeg()});
   host.querySelectorAll("button[data-less]").forEach(b=>b.onclick=()=>{LG.all50[b.dataset.less]=false;renderLeg()});
   host.querySelectorAll("tr.clk").forEach(tr=>tr.onclick=e=>{if(e.target.closest("a"))return;const k=tr.dataset.rt+"|"+tr.dataset.o;
     if(LG.openRows.has(k))LG.openRows.delete(k);else LG.openRows.add(k);renderLeg()});
   host.querySelectorAll("tr.drill").forEach(tr=>{const [rt,oid]=tr.dataset.for.split("|");drawLegVotes(tr.firstElementChild,rt,oid)})}
 const TOPNL=25;
+// sector alignment (D193): per record type, committee and floor charts side by side; P.s[rt][sg] = [[sector, votes, score], ...]
+// score = task 262's chance-corrected formula on the votes pooled over the sector's organisations; sectors with 30+ votes only
+function legSecHTML(P,rt){const S=(P.s||{})[rt]||{};if(!S.c&&!S.f)return "";
+  return `<div class="grid g2" style="margin:2px 0 18px">${[["c","Committee votes"],["f","Floor votes"]].map(([sg,l])=>`<div><div class="panel-t">Alignment by sector · ${l.toLowerCase()}</div><div id="ls-${rt}-${sg}"></div></div>`).join("")}</div>`}
+function drawLegSec(P,rt,sg){const el="ls-"+rt+"-"+sg,box=document.getElementById(el);if(!box)return;
+  const S=(((P.s||{})[rt]||{})[sg])||[];
+  if(!S.length){box.innerHTML=`<p class="muted" style="font:14px 'Source Sans 3',sans-serif;margin:6px 0">No sector with 30 votes</p>`;return}
+  const W=width(el),m={t:4,r:50,b:20,l:150},rh=17,H=m.t+S.length*rh+m.b,x=d3.scaleLinear().domain([-1,1]).range([m.l,W-m.r]);
+  const svg=d3.select(box).html("").append("svg").attr("width",W).attr("height",H);
+  svg.append("g").attr("class","axis").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d=>d>0?"+"+d:d));
+  svg.append("line").attr("x1",x(0)).attr("x2",x(0)).attr("y1",m.t).attr("y2",H-m.b).attr("stroke",css("--text-3"));
+  S.forEach(([sec,n,a],i)=>{const y=m.t+i*rh;
+    svg.append("text").attr("x",m.l-8).attr("y",y+rh/2+4).attr("text-anchor","end").style("fill","var(--text)").text(SECTOR[sec]||sec);
+    svg.append("rect").attr("x",Math.min(x(0),x(a))).attr("width",Math.abs(x(a)-x(0))).attr("y",y+3).attr("height",rh-6).attr("fill",css(a>0?"--sup":"--opp"));
+    svg.append("text").attr("x",W-m.r+6).attr("y",y+rh/2+4).style("fill","var(--text-3)").text(fmt(n));
+    svg.append("rect").attr("x",0).attr("y",y).attr("width",W).attr("height",rh).attr("fill","transparent")
+      .on("mousemove",e=>showTip(e,`<div class="t">${SECTOR[sec]||sec}</div><div class="m">Score <b>${scoreTxt(a)}</b> · ${fmt(n)} votes</div>`)).on("mouseleave",hideTip)})}
 const SIDE_L={"1":"For","-1":"Against"},SIDE_O={"1":"Support","-1":"Oppose"};
 async function drawLegVotes(td,rt,oid){const id=LG.id;td.innerHTML=`<span class="muted">…</span>`;
   let V;try{V=await loadLeg("v",id)}catch(e){td.innerHTML=`<span class="muted">Votes not found</span>`;return}
