@@ -148,7 +148,6 @@ td.strip{padding:2px 8px;line-height:0}
 .about p{margin:0 0 10px}
 .tsel{border:0;background:var(--bg);color:var(--text-2);font:15px "Source Serif 4",Georgia,serif;padding:0 0 2px;cursor:pointer;border-bottom:2px solid transparent;outline:none;field-sizing:content}
 .tsel.on{color:var(--text);border-bottom-color:var(--rule)}
-.tbtn.item{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lt td.n{white-space:nowrap}
 .lt tr.clk:hover td{background:var(--mid)}
 .lt td.org::before{content:"▸";display:inline-block;width:14px;color:var(--text-3)}
@@ -157,7 +156,6 @@ td.strip{padding:2px 8px;line-height:0}
 .lt tr.drill>td{padding:4px 0 14px 22px}
 .lt .scroll{max-height:360px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .lt .scroll table{font-size:13px}
-.tbtn.item small{font:12px "Source Sans 3",sans-serif;color:var(--text-3);margin-right:4px}
 </style>
 </head>
 <body>
@@ -171,9 +169,6 @@ td.strip{padding:2px 8px;line-height:0}
     <button class="tbtn" data-v="orgs">Organizations</button>
     <button class="tbtn" data-v="legs">Legislators</button>
     <button class="tbtn" data-v="search">Search</button>
-    <button class="tbtn item" data-v="bill" hidden></button>
-    <button class="tbtn item" data-v="org" hidden></button>
-    <button class="tbtn item" data-v="leg" hidden></button>
   </nav>
   <div class="rtsw" id="rtsw">
     <button data-rt="all" class="on">All records</button>
@@ -539,16 +534,12 @@ function go(v){cur=v;placeSwitch(v);AVAIL=v==="overview"||v==="search"?null:v===
   if(AVAIL&&RT!=="all"&&!AVAIL.includes(RT))RT="all";
   document.querySelectorAll("#rtsw button[data-rt]").forEach(b=>{const k=b.dataset.rt;b.style.display=k==="all"||!AVAIL||AVAIL.includes(k)?"":"none";b.classList.toggle("on",k===RT)});
   document.querySelectorAll("#tabs .tbtn").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(v==="topic"&&b.dataset.v==="bills")));navTabs(v);hideTip();RENDER[v]();}
-// header: a state picker, then the bill and organization last opened (hidden until one has been opened)
+// header: a state picker, then the list pages and search (no tab for the bill or organization last opened: reached by links)
 const STPICK=document.getElementById("stpick");
 STPICK.innerHTML=`<option value="-" hidden>State</option><option value="">All states</option>`+PAGE_STATES.slice().sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(st=>`<option value="${st}">${STATE_NAMES[st]}</option>`).join("");
 STPICK.onchange=()=>{const v=STPICK.value;if(v==="-")return;location.hash=cur==="orgs"?"#orgs"+(v?"/"+v:""):cur==="bills"?"#bills"+(v?"/"+v:""):cur==="topic"?topicHref(TP.c,v):cur==="legs"?"#legs"+(v?"/"+v:""):v?href("state",v):"#overview"};
 const topicsSorted=()=>(D.meta.topics||[]).slice().sort((a,b)=>TOPIC[a].localeCompare(TOPIC[b]));
-function navTabs(v){STPICK.value=v==="state"?CUR.state:v==="bill"?String(CUR.bill).slice(0,2):v==="org"?(D.org&&D.org.state)||"":v==="topic"?TP.st:v==="orgs"?OD.st:v==="bills"?BL.st:v==="legs"?LG.st:v==="leg"?String(CUR.leg).slice(0,2):v==="search"?(QS.st||"-"):"";STPICK.classList.toggle("on",v==="state"||v==="overview");
-  const tb=k=>document.querySelector(`#tabs .tbtn[data-v="${k}"]`),b=tb("bill"),o=tb("org");
-  b.hidden=!CUR.bill;if(CUR.bill){b.innerHTML=`<small>Bill</small>${esc(billLabel({id:CUR.bill}))}`;b.title=billLabel({id:CUR.bill})}
-  o.hidden=!CUR.org;if(CUR.org&&D.org){o.innerHTML=`<small>Organization</small>${esc(title(D.org.name))}`;o.title=title(D.org.name)}
-  const l=tb("leg");l.hidden=!CUR.leg;if(CUR.leg&&LG.page){l.innerHTML=`<small>Legislator</small>${esc(LG.page.name||CUR.leg)}`;l.title=LG.page.name||""}}
+function navTabs(v){STPICK.value=v==="state"?CUR.state:v==="bill"?String(CUR.bill).slice(0,2):v==="org"?(D.org&&D.org.state)||"":v==="topic"?TP.st:v==="orgs"?OD.st:v==="bills"?BL.st:v==="legs"?LG.st:v==="leg"?String(CUR.leg).slice(0,2):v==="search"?(QS.st||"-"):"";STPICK.classList.toggle("on",v==="state"||v==="overview")}
 document.querySelectorAll("#tabs .tbtn").forEach(b=>b.onclick=()=>{const v=b.dataset.v;location.hash=v==="search"?"#search"+(QS.q?"/"+encodeURIComponent(QS.q):""):v==="orgs"||v==="bills"||v==="legs"?"#"+v+(ctxState()?"/"+ctxState():""):CUR[v]?href(v,CUR[v]):"#"+v});
 // the state of the page in view ("" on all-states pages)
 const ctxState=()=>cur==="state"?CUR.state:cur==="bill"?String(CUR.bill).slice(0,2):cur==="org"?(D.org&&D.org.state)||"":cur==="topic"?TP.st:cur==="orgs"?OD.st:cur==="bills"?BL.st:cur==="legs"?LG.st:cur==="leg"?String(CUR.leg).slice(0,2):"";
