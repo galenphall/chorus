@@ -44,6 +44,7 @@ header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2
 .topin{max-width:1200px;margin:0 auto;padding:10px 16px 8px;display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
 .home{font:12px "Source Sans 3",sans-serif;color:var(--text-3);text-decoration:none;align-self:center}
 .home:hover{color:var(--text);text-decoration:underline}
+.credit{flex-basis:100%;margin:0;font:12px/1.4 "Source Sans 3",sans-serif;color:var(--text-3)}
 .brand{line-height:0;align-self:center}
 .brand img{display:block;height:24px;width:auto}
 :root[data-theme="dark"] .brand img,:root[data-theme="dark"] .cite img,:root[data-theme="dark"] .feather{filter:brightness(1.35)}
@@ -177,6 +178,7 @@ td.strip{padding:2px 8px;line-height:0}
     <button data-rt="committee_analysis"><span class="sw" id="sw-c"></span>Committee analyses</button>
   </div>
   <button class="theme" id="themeBtn">light/dark</button>
+  <p class="credit">This site is my own work (Galen Hall); all credit is shared with my coauthors and all mistakes are my own.</p>
 </div></header>
 <div class="banner" id="banner"></div>
 <div id="tip"></div>
@@ -184,7 +186,7 @@ td.strip{padding:2px 8px;line-height:0}
 
 <section class="view on" id="v-overview">
   <h1>Interest group positions on state bills</h1>
-  <p class="disclaimer">These data come from ongoing data collection and will change. This site is my own work (Galen Hall), not my coauthors'. For the most up-to-date dataset, contact me at galenh [at] umich.edu.</p>
+  <p class="disclaimer">These data come from ongoing data collection and will change. For the most up-to-date dataset, contact me at galenh [at] umich.edu.</p>
   <p class="facts" id="ov-facts"></p>
   <details class="fold" open><summary>About</summary><div class="about">
     <p>CHORUS records the positions that organizations take on bills in US state legislatures: which businesses, unions, advocacy groups and government bodies supported a bill, opposed it, or asked for changes. The positions come from three kinds of public record. In some states, lobbyists must disclose the bills they work on and their client's position. In some states, people who testify at committee hearings record whether they are for or against the bill. In California, committee analyses list the organizations that registered support or opposition.</p>
