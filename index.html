@@ -314,11 +314,22 @@ td.strip{padding:2px 8px;line-height:0}
 </section>
 
 <section class="view" id="v-search">
-  <h1>Search organizations</h1>
+  <h1>Search</h1>
+  <div class="rtsw" id="qmode"><button data-m="orgs">Organizations</button><button data-m="bills">Bills</button></div>
+  <div id="q-orgs">
   <div class="qbox"><label>Organization name <input id="q" type="search" autocomplete="off" spellcheck="false"></label>
     <label>State <select id="qst"></select></label></div>
   <p class="facts" id="q-facts" style="margin-top:12px"></p>
   <div class="block" style="margin-top:6px"><table id="q-res"></table></div>
+  </div>
+  <div id="q-bills">
+  <div class="qbox"><label>State <select id="bq-st"></select></label>
+    <label>Chamber <select id="bq-ch"><option value="">Any</option><option value="H">House or Assembly</option><option value="S">Senate</option></select></label>
+    <label>Number <input id="bq-n" type="search" autocomplete="off" spellcheck="false" style="width:8em"></label>
+    <label>Words in title <input id="bq-q" type="search" autocomplete="off" spellcheck="false" style="width:min(320px,100%)"></label></div>
+  <p class="facts" id="bq-facts" style="margin-top:12px"></p>
+  <div class="block" style="margin-top:6px"><table id="bq-res"></table><div class="ctl" style="margin-top:6px"><button class="linkbtn" id="bq-more"></button></div></div>
+  </div>
 </section>
 
 <section class="view" id="v-org">
@@ -565,7 +576,9 @@ async function route(){
     catch(e){document.querySelectorAll("section.view").forEach(x=>x.classList.remove("on"));const v=document.getElementById("v-"+kind);v.classList.add("on");
       v.querySelector("h1").textContent="No page for this "+(kind==="org"?"organization":kind);return}
     go(kind)}
-  else{if(kind==="search")QS.q=decodeURIComponent(id||QS.q||"");go(views.includes(kind)?kind:"overview")}
+  else if(kind==="billsearch"){QS.mode="bills";const p=new URLSearchParams(decodeURIComponent(id||""));
+    BQ.st=PAGE_STATES.includes(p.get("st"))?p.get("st"):"";BQ.ch=["H","S"].includes(p.get("ch"))?p.get("ch"):"";BQ.n=p.get("n")||"";BQ.q=p.get("q")||"";BQ.shown=150;go("search")}
+  else{if(kind==="search"){QS.mode="orgs";QS.q=decodeURIComponent(id||QS.q||"")}go(views.includes(kind)?kind:"overview")}
   scrollTo(0,0)}
 addEventListener("hashchange",route);
 function placeSwitch(v){const slot=document.querySelector(`#v-${v} .rtslot`);if(slot)slot.appendChild(document.getElementById("rtsw"));
@@ -580,8 +593,8 @@ const STPICK=document.getElementById("stpick");
 STPICK.innerHTML=`<option value="-" hidden>State</option><option value="">All states</option>`+PAGE_STATES.slice().sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(st=>`<option value="${st}">${STATE_NAMES[st]}</option>`).join("");
 STPICK.onchange=()=>{const v=STPICK.value;if(v==="-")return;location.hash=cur==="orgs"?"#orgs"+(v?"/"+v:""):cur==="bills"?"#bills"+(v?"/"+v:""):cur==="topic"?topicHref(TP.c,v):cur==="legs"?"#legs"+(v?"/"+v:""):v?href("state",v):"#overview"};
 const topicsSorted=()=>(D.meta.topics||[]).slice().sort((a,b)=>TOPIC[a].localeCompare(TOPIC[b]));
-function navTabs(v){STPICK.value=v==="state"?CUR.state:v==="bill"?String(CUR.bill).slice(0,2):v==="org"?(D.org&&D.org.state)||"":v==="topic"?TP.st:v==="orgs"?OD.st:v==="bills"?BL.st:v==="legs"?LG.st:v==="leg"?String(CUR.leg).slice(0,2):v==="search"?(QS.st||"-"):"";STPICK.classList.toggle("on",v==="state"||v==="overview")}
-document.querySelectorAll("#tabs .tbtn").forEach(b=>b.onclick=()=>{const v=b.dataset.v;location.hash=v==="search"?"#search"+(QS.q?"/"+encodeURIComponent(QS.q):""):v==="orgs"||v==="bills"||v==="legs"?"#"+v+(ctxState()?"/"+ctxState():""):CUR[v]?href(v,CUR[v]):"#"+v});
+function navTabs(v){STPICK.value=v==="state"?CUR.state:v==="bill"?String(CUR.bill).slice(0,2):v==="org"?(D.org&&D.org.state)||"":v==="topic"?TP.st:v==="orgs"?OD.st:v==="bills"?BL.st:v==="legs"?LG.st:v==="leg"?String(CUR.leg).slice(0,2):v==="search"?((QS.mode==="bills"?BQ.st:QS.st)||"-"):"";STPICK.classList.toggle("on",v==="state"||v==="overview")}
+document.querySelectorAll("#tabs .tbtn").forEach(b=>b.onclick=()=>{const v=b.dataset.v;location.hash=v==="search"?(QS.mode==="bills"?bqHash():"#search"+(QS.q?"/"+encodeURIComponent(QS.q):"")):v==="orgs"||v==="bills"||v==="legs"?"#"+v+(ctxState()?"/"+ctxState():""):CUR[v]?href(v,CUR[v]):"#"+v});
 // the state of the page in view ("" on all-states pages)
 const ctxState=()=>cur==="state"?CUR.state:cur==="bill"?String(CUR.bill).slice(0,2):cur==="org"?(D.org&&D.org.state)||"":cur==="topic"?TP.st:cur==="orgs"?OD.st:cur==="bills"?BL.st:cur==="legs"?LG.st:cur==="leg"?String(CUR.leg).slice(0,2):"";
 const showBlock=(id,on)=>{const el=document.getElementById(id);if(el)(el.closest(".block")||el).style.display=on?"":"none"};
@@ -1373,12 +1386,15 @@ async function drawOrgLegs(O){const host=document.getElementById("o-legs"),blk=h
       <tr><th class="n">Score</th><th class="n">Votes</th><th class="n">Bills</th><th class="n">Score</th><th class="n">Votes</th><th class="n">Bills</th></tr>${body}</table></div>`}).join("")}
 
 // ---------------------------------------------------------------- SEARCH (organizations, including every name a merged organization was recorded under)
-const QS={q:"",st:"",idx:{}};
+const QS={q:"",st:"",idx:{},mode:"orgs"};
 const norm=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim();
 async function searchIndex(st){if(!QS.idx[st])QS.idx[st]=getJSON(`data/search/${st}.json`).then(rows=>rows.map(r=>({id:r[0],name:r[1],n:r[2],nl:r[3],nt:r[4],nc:r[5],other:r[6]||[],st,
   keys:[norm(r[1]),...(r[6]||[]).map(norm)]})));return QS.idx[st]}
 let qTimer=null;
 function renderSearch(){
+  document.querySelectorAll("#qmode button").forEach(b=>{b.classList.toggle("on",b.dataset.m===QS.mode);b.onclick=()=>{if(b.dataset.m!==QS.mode)location.hash=b.dataset.m==="bills"?bqHash():"#search"+(QS.q?"/"+encodeURIComponent(QS.q):"")}});
+  document.getElementById("q-orgs").style.display=QS.mode==="bills"?"none":"";document.getElementById("q-bills").style.display=QS.mode==="bills"?"":"none";
+  if(QS.mode==="bills"){renderBillSearch();return}
   const sel=document.getElementById("qst"),inp=document.getElementById("q");
   if(!sel.options.length)sel.innerHTML=`<option value="">All states</option>`+PAGE_STATES.slice().sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(st=>`<option value="${st}">${STATE_NAMES[st]}</option>`).join("");
   sel.value=QS.st;if(inp.value!==QS.q)inp.value=QS.q;
@@ -1398,6 +1414,41 @@ async function runSearch(){
   facts.innerHTML=`<b>${fmt(hits.length)}</b> organization${hits.length===1?"":"s"}${hits.length>top.length?`, first ${top.length} shown`:""}`;
   res.innerHTML=top.length?`<tr><th>Organization</th><th>State</th><th class="n">Lobbying</th><th class="n">Testimony</th><th class="n">Committee analyses</th><th class="n">Names on record</th><th>Matching other names</th></tr>`+
     top.map(e=>`<tr><td>${orgLink(e.id,e.name)}</td><td>${STATE_NAMES[e.st]}</td><td class="n">${cnt(e.nl)}</td><td class="n">${cnt(e.nt)}</td><td class="n">${cnt(e.nc)}</td><td class="n">${e.other.length+1}</td><td>${e.via.slice(0,3).map(esc).join(" · ")}${e.via.length>3?` · +${e.via.length-3}`:""}</td></tr>`).join(""):""}
+
+// ---------------------------------------------------------------- SEARCH (bills: state, chamber, number, words in the short title)
+// Chamber from the number's prefix: H or A = House or Assembly, S = Senate. Prefixes with neither (Nebraska L and LR,
+// Montana LC, New Hampshire CACR, California GRP, bills with no number) match only Chamber = Any.
+const BQ={st:"",ch:"",n:"",q:"",shown:150,idx:{}};
+const bqHash=()=>{const p=new URLSearchParams();["st","ch","n","q"].forEach(k=>{if(BQ[k])p.set(k,BQ[k])});const t=p.toString();return "#billsearch"+(t?"/"+encodeURIComponent(t):"")};
+const bqParts=r=>{const m=/^[A-Z]{2}_([A-Z]+)_0*(\d+)_/.exec(r[0]||"");const lab=r[1]?String(r[1]):"";const pre=(/^[A-Za-z]*/.exec(lab)[0]||(m?m[1]:"")).toUpperCase();
+  const num=(/(\d+)/.exec(lab)||[])[1]||(m?m[2]:"");return {pre,num:num?String(+num):"",ch:pre[0]==="H"||pre[0]==="A"?"H":pre[0]==="S"?"S":""}};
+function bqIndex(st){if(!BQ.idx[st])BQ.idx[st]=getJSON(`data/billdir/${st}.json`).then(rows=>rows.map(r=>({r,st,...bqParts(r),key:norm(r[3])})));return BQ.idx[st]}
+let bqTimer=null;
+function renderBillSearch(){
+  const sel=document.getElementById("bq-st"),ch=document.getElementById("bq-ch"),n=document.getElementById("bq-n"),q=document.getElementById("bq-q");
+  if(!sel.options.length)sel.innerHTML=`<option value="">All states</option>`+PAGE_STATES.slice().sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(st=>`<option value="${st}">${STATE_NAMES[st]}</option>`).join("");
+  sel.value=BQ.st;ch.value=BQ.ch;if(n.value!==BQ.n)n.value=BQ.n;if(q.value!==BQ.q)q.value=BQ.q;
+  const upd=()=>{BQ.st=sel.value;BQ.ch=ch.value;BQ.n=n.value;BQ.q=q.value;BQ.shown=150;history.replaceState(null,"",bqHash());navTabs("search");runBillSearch()};
+  sel.onchange=upd;ch.onchange=upd;n.oninput=q.oninput=()=>{clearTimeout(bqTimer);bqTimer=setTimeout(upd,250)};
+  runBillSearch();setTimeout(()=>(BQ.n||!BQ.q?n:q).focus(),0)}
+async function runBillSearch(){
+  const res=document.getElementById("bq-res"),facts=document.getElementById("bq-facts"),btn=document.getElementById("bq-more");
+  // Number box: digits are the number; letters typed with them (e.g. "SB 649") must equal the prefix.
+  // Colorado numbers shown as "SB26-001" (year-number): only the digits after the last hyphen count.
+  const nraw=String(BQ.n||"").toUpperCase().replace(/\d+-(?=\d)/g,"").replace(/[^A-Z0-9]/g,""),num=(/(\d+)/.exec(nraw)||[])[1],pre=(/^[A-Z]+/.exec(nraw)||[""])[0];
+  const want=num?String(+num):"",toks=norm(BQ.q).split(" ").filter(Boolean),stamp=bqHash();
+  if(!want&&!pre&&!toks.length){res.innerHTML="";facts.textContent="";btn.style.display="none";return}
+  facts.textContent="…";
+  const lists=await Promise.all((BQ.st?[BQ.st]:PAGE_STATES).map(bqIndex));if(bqHash()!==stamp)return;
+  const hits=[];
+  lists.forEach(L=>L.forEach(e=>{if((!BQ.ch||e.ch===BQ.ch)&&(!want||e.num===want)&&(!pre||e.pre===pre)&&(!toks.length||toks.every(t=>e.key.includes(t))))hits.push(e)}));
+  // the record-type switch filters as on the Bills page: bills with organizations on record in that type
+  const rt=RT;for(let i=hits.length-1;i>=0;i--)if(!(blO(hits[i].r,rt)>0))hits.splice(i,1);
+  hits.sort(want?(a,b)=>b.r[2]-a.r[2]||a.st.localeCompare(b.st)||blO(b.r,rt)-blO(a.r,rt):(a,b)=>blO(b.r,rt)-blO(a.r,rt));
+  facts.innerHTML=`<b>${fmt(hits.length)}</b> bill${hits.length===1?"":"s"}`;
+  res.innerHTML=hits.length?`<tr><th>Bill</th><th>State</th><th>Year</th><th>Title</th><th>Topic</th><th>Outcome</th><th class="n">Organizations</th><th class="n">Support</th><th class="n">Oppose</th></tr>`+
+    hits.slice(0,BQ.shown).map(({r,st})=>`<tr><td class="nm">${billLink(blObj(r))}${lsLink(blObj(r))}</td><td>${STATE_NAMES[st]}</td><td>${r[2]}</td><td>${esc(r[3]||"")}</td><td>${topicTag(r[4],st)}</td><td>${outcomeTag(r[5])}</td><td class="n">${fmt(blO(r,rt))}</td><td class="n">${fmt(blS(r,rt))}</td><td class="n">${fmt(blP(r,rt))}</td></tr>`).join(""):"";
+  btn.style.display=hits.length>BQ.shown?"":"none";btn.textContent=`Show ${fmt(Math.min(150,hits.length-BQ.shown))} more`;btn.onclick=()=>{BQ.shown+=150;runBillSearch()}}
 
 headerSwatches();route();
 </script>
