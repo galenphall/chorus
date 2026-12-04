@@ -156,6 +156,30 @@ td.strip{padding:2px 8px;line-height:0}
 .lt tr.drill>td{padding:4px 0 14px 22px}
 .lt .scroll{max-height:360px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .lt .scroll table{font-size:13px}
+/* about page (task 286) */
+.ab-prose{max-width:700px}
+.ab-prose p{margin:0 0 10px}
+.ab-prose ul{margin:0 0 10px;padding-left:20px}.ab-prose li{margin:0 0 5px}
+.ab-wrap{max-width:1000px;margin-top:18px}
+.ab-stage{position:relative;width:100%;aspect-ratio:1200/750;border:1px solid var(--text-3);overflow:hidden;background:#fcfcfb}
+.ab-inner{position:absolute;left:0;top:0;width:1200px;height:750px;transform-origin:0 0;pointer-events:none}
+.ab-pg{position:absolute;left:0;top:0;width:1200px;height:750px;overflow:hidden;opacity:0;transition:opacity .45s}
+.ab-pg.on{opacity:1}
+.ab-pg img{position:absolute;left:0;top:0;width:1200px;display:block;will-change:transform}
+.ab-strip{position:absolute;left:0;width:1200px;background-size:1200px auto;background-repeat:no-repeat}
+.ab-ring{position:absolute;border:2.5px solid #0b0b0b;opacity:0;transition:opacity .2s}
+.ab-ring.on{opacity:1}
+.ab-cur{position:absolute;left:0;top:0;width:26px;height:36px;z-index:5;transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.ab-cap{position:absolute;left:0;right:0;bottom:0;background:#0b0b0b;color:#fcfcfb;padding:16px 26px 18px;display:flex;gap:18px;align-items:baseline;font:600 30px/1.25 "Source Serif 4",Georgia,serif}
+.ab-cap small{font:400 20px "Source Sans 3",sans-serif;color:#d6d4ce;white-space:nowrap}
+.ab-ctl{margin-top:8px;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.ab-nums{display:flex;gap:2px;margin-left:auto}
+.ab-nums button{border:0;background:none;cursor:pointer;font:14px "Source Sans 3",sans-serif;color:var(--text-3);padding:0 6px 1px;border-bottom:2px solid transparent}
+.ab-nums button.on{color:var(--text);border-bottom-color:var(--rule)}
+.ab-marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 40px;max-width:1100px}
+.ab-marks h3{font:600 13px "Source Sans 3",sans-serif;margin:0 0 4px;padding-top:5px;border-top:1px solid var(--rule)}
+.ab-marks div div{font:14px "Source Sans 3",sans-serif;color:var(--text-2);margin:2px 0}
+.ab-marks .sw,.ab-marks svg{margin-right:5px}
 </style>
 </head>
 <body>
@@ -169,6 +193,7 @@ td.strip{padding:2px 8px;line-height:0}
     <button class="tbtn" data-v="orgs">Organizations</button>
     <button class="tbtn" data-v="legs">Legislators</button>
     <button class="tbtn" data-v="search">Search</button>
+    <button class="tbtn" data-v="about">About</button>
   </nav>
   <div class="rtsw" id="rtsw">
     <button data-rt="all" class="on">All records</button>
@@ -333,6 +358,33 @@ td.strip{padding:2px 8px;line-height:0}
   </div>
 </section>
 
+<section class="view" id="v-about">
+  <h1>About this site</h1>
+  <div class="rtslot" style="display:none"></div>
+  <div class="block" style="margin-top:20px">
+    <h2>How to use this site</h2>
+    <div class="ab-prose">
+      <p>Organized interest groups are a fundamental force in American politics. We built CHORUS to help bring more transparency to their role in State legislatures. Here you can see how organizations mobilize to influence bills in 26 states. Use bill pages to trace the support and opposition for legislation and find similar policies. Organization pages show the historical record of a group’s activities in the state, the legislators who tend to support or oppose their interests, and similar organizations. Legislator pages give a top-level view of which industries and groups a policymaker supports or opposes.</p>
+      <p>We want this site to be usable by academics, journalists, and everyday citizens. Any feedback is welcome at galenh [at] umich [dot] edu.</p>
+    </div>
+    <div class="ab-wrap">
+      <div class="ab-stage" id="ab-stage"><div class="ab-inner" id="ab-inner"></div></div>
+      <div class="ab-ctl"><button class="linkbtn" id="ab-play">Pause</button><button class="linkbtn" id="ab-prev">Back</button><button class="linkbtn" id="ab-next">Next</button><span class="ab-nums" id="ab-nums"></span></div>
+    </div>
+  </div>
+  <div class="block ab-prose">
+    <h2>Where the records come from</h2>
+    <p>The positions come from three kinds of public record.</p>
+    <ul>
+      <li><b>Lobbying disclosures.</b> In some states a lobbyist must report each bill they work on and the client’s position.</li>
+      <li><b>Hearing testimony.</b> In some states a witness at a committee hearing signs in for or against the bill.</li>
+      <li><b>Committee analyses.</b> In California and Michigan, committee staff list the organizations for and against each bill.</li>
+    </ul>
+    <p>Some states have lobbying and testimony data. See the table on the home page for a detailed view of data availability. The collection is still growing and counts are subject to change.</p>
+  </div>
+  <div class="block"><h2>Colors and marks</h2><div class="ab-marks" id="ab-marks"></div></div>
+</section>
+
 <section class="view" id="v-org">
   <h1 id="o-title"></h1>
   <p class="facts" id="o-labels"></p>
@@ -451,7 +503,7 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 // all-capitals names to title case: endings after an apostrophe lowercase ("Women's", "O'Brien"); small words lowercase; known acronyms kept
 const title=s=>{s=String(s||"");return s===s.toUpperCase()?s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/['’](S|T|D|Ll|Re|Ve)\b/g,m=>m.toLowerCase()).replace(/\b(Of|And|For|The|In|On)\b/g,m=>m.toLowerCase()).replace(/\b(Tv|Hmos?|Pac|Llc|Afl|Cio|Aarp|Aclu|Naacp|Nra|Seiu|Afscme|Ymca|Ywca|Ibew|Uaw|Nea|Aft|Usa)\b/g,m=>m.toUpperCase()):s};   // one line (code/test_site.mjs copies it)
 const composite=p=>!!(p&&p.joint);
-function legend(el,items){document.getElementById(el).innerHTML=items.map(([l,c,rt])=>`<span>${swatch(c,rt)}${l}</span>`).join("")}
+function legend(el,items,lead){document.getElementById(el).innerHTML=(lead?`<span>${lead}</span>`:"")+items.map(([l,c,rt])=>`<span>${swatch(c,rt)}${l}</span>`).join("")}
 const stanceLegend=el=>legend(el,SGS.map(([k,l,c])=>[l,css(c)]));
 function width(el){return Math.max(260,document.getElementById(el).clientWidth||600)}
 const _pd=d3.timeParse("%Y-%m-%d"),parseD=s=>s?_pd(String(s).slice(0,10)):null;
@@ -473,8 +525,8 @@ const rtList=()=>(RT==="all"?RTS:RTS.filter(r=>r[0]===RT)).filter(r=>!AVAIL||AVA
 const rtWord=rt=>rt==="all"?"all records":RTSHORT[rt].toLowerCase();
 
 // ---------------------------------------------------------------- navigation
-const views=["overview","state","bill","org","search","topic","orgs","bills","legs","leg"];let cur="overview";
-const RENDER={legs:renderLegs,leg:renderLeg,bills:renderBills,orgs:renderOrgs,topic:renderTopic,overview:renderOverview,state:renderState,bill:renderBill,org:renderOrg,search:renderSearch};
+const views=["overview","state","bill","org","search","topic","orgs","bills","legs","leg","about"];let cur="overview";
+const RENDER={legs:renderLegs,leg:renderLeg,bills:renderBills,orgs:renderOrgs,topic:renderTopic,overview:renderOverview,state:renderState,bill:renderBill,org:renderOrg,search:renderSearch,about:renderAbout};
 const CUR={state:null,bill:null,org:null,leg:null},CACHE={};   // nothing chosen until the visitor opens a page
 // data files are gzip-compressed JSON (<file>.json.gz), decompressed here; a host that already decompressed them also works
 async function getJSON(path){const r=await fetch(path+".gz",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);const buf=new Uint8Array(await r.arrayBuffer());
@@ -584,7 +636,7 @@ async function route(){
 addEventListener("hashchange",route);
 function placeSwitch(v){const slot=document.querySelector(`#v-${v} .rtslot`);if(slot)slot.appendChild(document.getElementById("rtsw"));
   document.documentElement.style.setProperty("--hh",document.querySelector("header.top").offsetHeight+"px")}
-function go(v){cur=v;placeSwitch(v);AVAIL=v==="overview"||v==="search"?null:v==="topic"?(TP.st?regimesOf(TP.st):null):v==="orgs"?(OD.st?regimesOf(OD.st):null):v==="bills"?(BL.st?regimesOf(BL.st):null):v==="legs"?null:v==="leg"?RTS.map(r=>r[0]).filter(rt=>LG.page.t[rt]):regimesOf(String(CUR[v]).slice(0,2));views.forEach(x=>document.getElementById("v-"+x).classList.toggle("on",x===v));
+function go(v){cur=v;placeSwitch(v);AVAIL=v==="overview"||v==="search"||v==="about"?null:v==="topic"?(TP.st?regimesOf(TP.st):null):v==="orgs"?(OD.st?regimesOf(OD.st):null):v==="bills"?(BL.st?regimesOf(BL.st):null):v==="legs"?null:v==="leg"?RTS.map(r=>r[0]).filter(rt=>LG.page.t[rt]):regimesOf(String(CUR[v]).slice(0,2));views.forEach(x=>document.getElementById("v-"+x).classList.toggle("on",x===v));
   // record types the state in view doesn't have: hidden from the switch; if one was selected, back to all records (otherwise the page would be empty)
   if(AVAIL&&RT!=="all"&&!AVAIL.includes(RT))RT="all";
   document.querySelectorAll("#rtsw button[data-rt]").forEach(b=>{const k=b.dataset.rt;b.style.display=k==="all"||!AVAIL||AVAIL.includes(k)?"":"none";b.classList.toggle("on",k===RT)});
@@ -594,7 +646,7 @@ const STPICK=document.getElementById("stpick");
 STPICK.innerHTML=`<option value="-" hidden>State</option><option value="">All states</option>`+PAGE_STATES.slice().sort((a,b)=>STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(st=>`<option value="${st}">${STATE_NAMES[st]}</option>`).join("");
 STPICK.onchange=()=>{const v=STPICK.value;if(v==="-")return;location.hash=cur==="orgs"?"#orgs"+(v?"/"+v:""):cur==="bills"?"#bills"+(v?"/"+v:""):cur==="topic"?topicHref(TP.c,v):cur==="legs"?"#legs"+(v?"/"+v:""):v?href("state",v):"#overview"};
 const topicsSorted=()=>(D.meta.topics||[]).slice().sort((a,b)=>TOPIC[a].localeCompare(TOPIC[b]));
-function navTabs(v){STPICK.value=v==="state"?CUR.state:v==="bill"?String(CUR.bill).slice(0,2):v==="org"?(D.org&&D.org.state)||"":v==="topic"?TP.st:v==="orgs"?OD.st:v==="bills"?BL.st:v==="legs"?LG.st:v==="leg"?String(CUR.leg).slice(0,2):v==="search"?((QS.mode==="bills"?BQ.st:QS.st)||"-"):"";STPICK.classList.toggle("on",v==="state"||v==="overview")}
+function navTabs(v){STPICK.value=v==="state"?CUR.state:v==="bill"?String(CUR.bill).slice(0,2):v==="org"?(D.org&&D.org.state)||"":v==="topic"?TP.st:v==="orgs"?OD.st:v==="bills"?BL.st:v==="legs"?LG.st:v==="leg"?String(CUR.leg).slice(0,2):v==="search"?((QS.mode==="bills"?BQ.st:QS.st)||"-"):v==="about"?"-":"";STPICK.classList.toggle("on",v==="state"||v==="overview")}
 document.querySelectorAll("#tabs .tbtn").forEach(b=>b.onclick=()=>{const v=b.dataset.v;location.hash=v==="search"?(QS.mode==="bills"?bqHash():"#search"+(QS.q?"/"+encodeURIComponent(QS.q):"")):v==="orgs"||v==="bills"||v==="legs"?"#"+v+(ctxState()?"/"+ctxState():""):CUR[v]?href(v,CUR[v]):"#"+v});
 // the state of the page in view ("" on all-states pages)
 const ctxState=()=>cur==="state"?CUR.state:cur==="bill"?String(CUR.bill).slice(0,2):cur==="org"?(D.org&&D.org.state)||"":cur==="topic"?TP.st:cur==="orgs"?OD.st:cur==="bills"?BL.st:cur==="legs"?LG.st:cur==="leg"?String(CUR.leg).slice(0,2):"";
@@ -894,7 +946,7 @@ function renderBill(){
   svg.append("g").selectAll("circle").data(P).join("circle").attr("class",d=>hasPage("org",d.id)?"clk":null).on("click",(e,d)=>nav("org",d.id)).attr("cx",d=>d.x).attr("cy",d=>d.y).attr("r",r)
     .attr("fill",d=>d.rt==="lobbying"?grpColor(grpOf(d.sector)):css("--bg")).attr("stroke",d=>d.rt==="lobbying"?"none":grpColor(grpOf(d.sector))).attr("stroke-width",1.8)
     .on("mousemove",(e,d)=>showTip(e,`<div class="t">${esc(title(d.name))}</div>${composite(d)?'<div class="m"><b>Several organizations in one witness record</b></div>':""}<div class="m">${SECTOR[d.sector]||d.sector} · ${OTYPE[d.otype]||d.otype}</div><div class="m">${d.rt==="lobbying"?"Lobbying disclosure":"Hearing testimony"} · ${sgName(d.sg)}</div>${d.seq&&d.seq.includes(",")?`<div class="m">Stance over time: ${d.seq.split(",").map(c=>sgName(SGC[c])).join(" → ")}</div>`:""}<div class="m">${d.nodate?"No date in the source":d.coarse?"Dated to the year only":(d.rt==="lobbying"?"First disclosed ":"Testified ")+d3.timeFormat("%b %-d")(d.d)} · ${d.n_rows} record${d.n_rows>1?"s":""}</div>`)).on("mouseleave",hideTip);
-  legend("b-leg",GROUPS.map(g=>[g[1],css(g[2])]));
+  legend("b-leg",GROUPS.map(g=>[g[1],css(g[2])]),"Category");
   document.getElementById("b-leg").insertAdjacentHTML("beforeend",`<span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4.5" fill="${css("--text-2")}"/></svg>Lobbying</span><span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4" fill="none" stroke="${css("--text-2")}" stroke-width="1.8"/></svg>Testimony</span><span><svg width="14" height="11" style="vertical-align:-1px;margin-right:5px"><rect width="14" height="11" fill="${css("--grid")}"/></svg>Hearing day</span>`);
   document.getElementById("b-leg-prog").innerHTML=`<span><svg width="10" height="10" style="vertical-align:-1px;margin-right:5px"><rect width="8" height="8" fill="${css("--text")}"/></svg>Action</span><span>${swatch(css("--sup"))}Yes vote</span><span>${swatch(css("--opp"))}No vote</span><span><svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><rect width="11" height="11" fill="${css("--sup")}" opacity=".45"/></svg>Committee vote</span><span><img src="chorus_feather.png" alt="" class="feather" style="height:13px;vertical-align:-2px;margin-right:5px">Governor: ${oicon("enacted",11)} signed ${oicon("vetoed",11)} vetoed</span>`;
   // ---- cumulative: one panel per record type
@@ -961,7 +1013,7 @@ function renderOrg(){
      svg.append("rect").attr("x",Math.min(x(0),x(d.a))).attr("width",Math.abs(x(d.a)-x(0))).attr("y",y+3).attr("height",rh-6).attr("fill",paint(css(d.a>0?"--sup":"--opp"),RT));
      svg.append("text").attr("x",W-m.r+6).attr("y",y+rh/2+4).style("fill","var(--text-3)").text(fmt(d.same+d.opp))})}
   const Pp=D.org_partners.filter(p=>p.rt===RT).map(p=>({...p,k:p.same+p.opp,a:(p.same-p.opp)/(p.same+p.opp)}));
-  legend("o-leg2",GROUPS.map(g=>[g[1],css(g[2])]));
+  legend("o-leg2",GROUPS.map(g=>[g[1],css(g[2])]),"Category");
   {const el="o-scatter",W=width(el),H=340,m={t:14,r:16,b:34,l:62};
    const x=d3.scaleLog().domain([10,d3.max(Pp,d=>d.k)||20]).nice().range([m.l,W-m.r]),y=d3.scaleLinear().domain([-1,1]).range([H-m.b,m.t]);
    const svg=d3.select("#"+el).html("").append("svg").attr("width",W).attr("height",H);
@@ -1008,7 +1060,7 @@ function drawCoalitions(){
   const mk=rt=>rt==="testimony"?`<svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4" fill="none" stroke="${css("--text-2")}" stroke-width="1.6"/></svg>`:
     rt==="committee_analysis"?`<svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><rect x="1.5" y="1.5" width="8" height="8" fill="${css("--text-2")}"/></svg>`:
     `<svg width="11" height="11" style="vertical-align:-1px;margin-right:5px"><circle cx="5.5" cy="5.5" r="4.5" fill="${css("--text-2")}"/></svg>`;
-  document.getElementById("st-coleg").innerHTML=GROUPS.map(g=>`<span>${swatch(css(g[2]))}${g[1]}</span>`).join("")+
+  document.getElementById("st-coleg").innerHTML=`<span>Category</span>`+GROUPS.map(g=>`<span>${swatch(css(g[2]))}${g[1]}</span>`).join("")+
     `<span style="margin-left:10px">${mk(RT==="all"?"lobbying":RT)}${RT==="all"?"All records":RTSHORT[RT]}</span><span>size = positions</span>`;
   host.innerHTML="";
   if(!P.length){host.innerHTML=`<p class="muted" style="font:14px 'Source Sans 3',sans-serif">Too few positions to map</p>`;return}
@@ -1117,7 +1169,7 @@ function zoomTo(sec,ind){OD.zoom=sec;orgDirTo(sec,ind||"",false);drawTrees()}
 // Organizations without a sector label are left out (counted in the panel title).
 function drawTrees(){
   const rl=rtList(),z=OD.zoom,host=document.getElementById("od-tree");host.innerHTML="";host.className=rl.length>1?"grid g2":"";
-  legend("od-leg2",GROUPS.filter(g=>g[0]!=="oth").map(g=>[g[1],css(g[2])]));
+  legend("od-leg2",GROUPS.filter(g=>g[0]!=="oth").map(g=>[g[1],css(g[2])]),"Category");
   document.getElementById("od-leg2").insertAdjacentHTML("beforeend",`<span>box size = ${z?"positions":"organizations"}</span>`);
   const zc=document.getElementById("od-zoomctl");
   zc.innerHTML=z?`<button class="linkbtn" id="od-back">‹ All sectors</button><span style="font-weight:600;color:var(--text)">${SECTOR[z]||z}</span>`:"";
@@ -1450,6 +1502,79 @@ async function runBillSearch(){
   res.innerHTML=hits.length?`<tr><th>Bill</th><th>State</th><th>Year</th><th>Title</th><th>Topic</th><th>Outcome</th><th class="n">Organizations</th><th class="n">Support</th><th class="n">Oppose</th></tr>`+
     hits.slice(0,BQ.shown).map(({r,st})=>`<tr><td class="nm">${billLink(blObj(r))}${lsLink(blObj(r))}</td><td>${STATE_NAMES[st]}</td><td>${r[2]}</td><td>${esc(r[3]||"")}</td><td>${topicTag(r[4],st)}</td><td>${outcomeTag(r[5])}</td><td class="n">${fmt(blO(r,rt))}</td><td class="n">${fmt(blS(r,rt))}</td><td class="n">${fmt(blP(r,rt))}</td></tr>`).join(""):"";
   btn.style.display=hits.length>BQ.shown?"":"none";btn.textContent=`Show ${fmt(Math.min(150,hits.length-BQ.shown))} more`;btn.onclick=()=>{BQ.shown+=150;runBillSearch()}}
+
+// ---------------------------------------------------------------- about page (task 286). Model-made; not checked by a person.
+// The walk-through plays tall pictures of real pages (folder about/, made by tasks/286-about-page/code/capture_frames.mjs).
+// about/frames.json gives, for each picture, the height of the fixed header (hh), the place of the record-type row that
+// sticks under it (rt), the scroll position to stop at (scroll) and the place of the link the pointer goes to (target).
+const ABOUT=(()=>{
+  const STEPS=[   // p: page; scroll: scroll down to the page's stop; go: the pointer goes to the link and the next step follows
+    {p:0,t:"Home page: the amount of data in each state",scroll:true,top:1500},
+    {p:0,t:"Select a state",go:true},
+    {p:1,t:"Select a bill",scroll:true,go:true},
+    {p:2,t:"View a timeline of the bill’s progress through the legislature and the organizations engaging on the bill",hold:5600},
+    {p:2,t:"List supporter and opponent organizations",scroll:true,go:true},
+    {p:3,t:"Detail view of a supporter organization"},
+    {p:3,t:"See allied legislators",scroll:true,go:true},
+    {p:4,t:"Detail view of a legislator"}];
+  const N=STEPS.length,REST=[1040,520],END=[],BEG=[],el=id=>document.getElementById(id);
+  let scale=1,at=0,playing=false,timers=[],raf=0,P=null,pgs=[],ptr,ring,nb,built=false;
+  const fit=()=>{const w=el("ab-stage").clientWidth;if(w){scale=w/1200;el("ab-inner").style.transform=`scale(${scale})`}};
+  const movePtr=(x,y)=>ptr.style.transform=`translate(${x}px,${y}px)`;
+  const clear=()=>{timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf)};
+  const wait=(ms,f)=>timers.push(setTimeout(f,ms));
+  // scroll one page's picture; the header stays put and the record-type row stops under it, as on the real page
+  const setScroll=(k,y)=>{const g=pgs[k],d=P[k];g.img.style.transform=`translateY(${-y}px)`;if(g.rt)g.rt.style.top=Math.max(d.hh,d.rt.y-y)+"px"};
+  function glide(k,a,b,ms,done){const t0=performance.now(),ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+    const tick=now=>{const u=Math.min(1,(now-t0)/ms);setScroll(k,a+(b-a)*ease(u));if(u<1)raf=requestAnimationFrame(tick);else done()};
+    raf=requestAnimationFrame(tick)}
+  const ringOn=(r,y)=>{Object.assign(ring.style,{left:r.x-5+"px",top:r.y-y-4+"px",width:r.w+10+"px",height:r.h+8+"px"});ring.classList.add("on")};
+  function show(i){clear();at=i;const s=STEPS[i],d=P[s.p],r=s.go&&d.target,e=END[i];
+    pgs.forEach((g,k)=>g.el.classList.toggle("on",k===s.p));nb.forEach((b,k)=>b.classList.toggle("on",k===i));
+    el("ab-capn").textContent=`${i+1} / ${N}`;el("ab-capt").textContent=s.t;
+    ring.classList.remove("on");
+    el("ab-play").textContent=playing?"Pause":i===N-1?"Replay":"Play";
+    const to=r&&[r.x+r.w*.5,r.y-e+r.h*.55];
+    if(!playing){setScroll(s.p,e);if(r){movePtr(...to);ringOn(r,e)}else if(!i)movePtr(...REST);return}
+    setScroll(s.p,BEG[i]);
+    const after=()=>{
+      if(i===N-1){wait(s.hold||4200,()=>{playing=false;el("ab-play").textContent="Replay"});return}
+      if(!r){wait(s.hold||3200,()=>show(i+1));return}
+      wait(900,()=>movePtr(...to));
+      wait(1850,()=>ringOn(r,e));
+      wait(2800,()=>show(i+1))};
+    if(s.scroll&&e!==BEG[i]){const dist=Math.abs(e-BEG[i]);wait(s.top||1100,()=>glide(s.p,BEG[i],e,Math.max(1000,Math.min(3200,700+dist*.6)),after))}
+    else after()}
+  function build(j){P=j.pages;
+    STEPS.forEach((s,i)=>{const prev=i>0&&STEPS[i-1].p===s.p?END[i-1]:0;END[i]=s.scroll?P[s.p].scroll:prev;BEG[i]=s.scroll?prev:END[i]});
+    el("ab-inner").innerHTML=P.map(d=>{const src=`about/${d.f}?v=${j.taken}`,bg=`background-image:url(${src})`;
+      return `<div class="ab-pg"><img src="${src}" alt="">`+
+        (d.rt?`<div class="ab-strip rt" style="${bg};height:${d.rt.h}px;background-position:0 ${-d.rt.y}px;top:${d.rt.y}px"></div>`:"")+
+        `<div class="ab-strip" style="${bg};height:${d.hh}px;top:0"></div></div>`}).join("")+
+      `<div class="ab-ring"></div>`+
+      `<svg class="ab-cur" viewBox="0 0 15 21"><path d="M1,1 L1,16 L5,12.5 L8,19.5 L10.5,18.5 L7.6,11.6 L13,11.6 Z" fill="#0b0b0b" stroke="#fcfcfb" stroke-width="1.2"/></svg>`+
+      `<div class="ab-cap"><small id="ab-capn"></small><span id="ab-capt"></span></div>`;
+    pgs=[...document.querySelectorAll("#ab-inner .ab-pg")].map(g=>({el:g,img:g.querySelector("img"),rt:g.querySelector(".rt")}));
+    ptr=document.querySelector("#ab-inner .ab-cur");ring=document.querySelector("#ab-inner .ab-ring");
+    el("ab-nums").innerHTML=STEPS.map((s,i)=>`<button title="${s.t}">${i+1}</button>`).join("");nb=[...el("ab-nums").children];
+    el("ab-play").onclick=()=>{if(playing){playing=false;show(at)}else{playing=true;if(at===N-1){movePtr(...REST);show(0)}else show(at)}};
+    el("ab-prev").onclick=()=>{playing=false;show(Math.max(0,at-1))};
+    el("ab-next").onclick=()=>{playing=false;show(Math.min(N-1,at+1))};
+    nb.forEach((b,i)=>b.onclick=()=>{playing=false;show(i)});
+    addEventListener("resize",fit);
+    addEventListener("hashchange",()=>{if(playing&&!location.hash.startsWith("#about")){playing=false;clear()}});
+    built=true;start()}
+  function start(){fit();movePtr(...REST);playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;show(0)}
+  function marks(){
+    const dot=(f,st)=>`<svg width="11" height="11" style="vertical-align:-1px"><circle cx="5.5" cy="5.5" r="${st?3.8:4.5}" fill="${f}" ${st?`stroke="${st}" stroke-width="1.6"`:""}/></svg>`,g2=css("--text-2");
+    el("ab-marks").innerHTML=
+      `<div><h3>Side</h3><div>${swatch(css("--sup"))}Support</div><div>${swatch(css("--opp"))}Oppose</div><div>${swatch(css("--amend"))}Amend: asked for changes</div>`+
+        `<div>${swatch(css("--neu"))}Neutral, or gave information only</div><div>${swatch(css("--unl"))}Unlisted: no side in the record</div></div>`+
+      `<div><h3>Kind of record, in bar charts</h3><div>${swatch(g2,"lobbying")}Solid: lobbying disclosures</div><div>${swatch(g2,"testimony")}Striped: hearing testimony</div><div>${swatch(g2,"committee_analysis")}Dotted: committee analyses</div></div>`+
+      `<div><h3>Kind of record, on a bill page</h3><div>${dot(g2)}Filled circle: lobbying disclosure</div><div>${dot("none",g2)}Open circle: testimony or committee analysis</div></div>`+
+      `<div><h3>Category of organization, by color</h3>${GROUPS.map(g=>`<div>${swatch(css(g[2]))}${g[1]}</div>`).join("")}</div>`}
+  return {render(){marks();if(built)start();else fetch("about/frames.json",{cache:"no-cache"}).then(r=>r.json()).then(build)}}})();
+function renderAbout(){ABOUT.render()}
 
 headerSwatches();route();
 </script>

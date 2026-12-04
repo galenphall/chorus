@@ -1,0 +1,93 @@
+{
+ "base": "http://127.0.0.1:8768/",
+ "taken": "2026-12-04",
+ "w": 1200,
+ "h": 750,
+ "pages": [
+  {
+   "f": "p1.webp",
+   "hash": "#overview",
+   "title": "Interest group positions on state bills",
+   "height": 1307,
+   "hh": 47,
+   "rt": {
+    "y": 602.6875,
+    "h": 37.5
+   },
+   "scroll": 557,
+   "target": {
+    "x": 71.19839477539062,
+    "y": 943.3377685546875,
+    "w": 14.336318969726562,
+    "h": 28.781982421875
+   }
+  },
+  {
+   "f": "p2.webp",
+   "hash": "#state/CA",
+   "title": "California",
+   "height": 4071,
+   "hh": 47,
+   "rt": {
+    "y": 177,
+    "h": 37.5
+   },
+   "scroll": 3321,
+   "target": {
+    "x": 24,
+    "y": 3634,
+    "w": 71.546875,
+    "h": 20
+   }
+  },
+  {
+   "f": "p3.webp",
+   "hash": "#bill/CA_SB_0000000079_2025",
+   "title": "SB 79 (2025): Housing development: transit-oriented development. LegiScan ↗",
+   "height": 1657,
+   "hh": 47,
+   "rt": {
+    "y": 203.5,
+    "h": 37.5
+   },
+   "scroll": 907,
+   "target": {
+    "x": 16,
+    "y": 1117,
+    "w": 192.390625,
+    "h": 20
+   }
+  },
+  {
+   "f": "p4.webp",
+   "hash": "#org/CA_T000022",
+   "title": "California Apartment Association",
+   "height": 2737,
+   "hh": 47,
+   "rt": {
+    "y": 203.5,
+    "h": 37.5
+   },
+   "scroll": 1987,
+   "target": {
+    "x": 24,
+    "y": 2268.578125,
+    "w": 50.515625,
+    "h": 20
+   }
+  },
+  {
+   "f": "p5.webp",
+   "hash": "#leg/CA_1569",
+   "title": "Van Tran",
+   "height": 750,
+   "hh": 47,
+   "rt": {
+    "y": 177,
+    "h": 37.5
+   },
+   "scroll": 0,
+   "target": null
+  }
+ ]
+}
