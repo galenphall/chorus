@@ -161,17 +161,20 @@ td.strip{padding:2px 8px;line-height:0}
 .ab-prose p{margin:0 0 10px}
 .ab-prose ul{margin:0 0 10px;padding-left:20px}.ab-prose li{margin:0 0 5px}
 .ab-wrap{max-width:1000px;margin-top:18px}
-.ab-stage{position:relative;width:100%;aspect-ratio:1200/750;border:1px solid var(--text-3);overflow:hidden;background:#fcfcfb}
+.ab-frame{position:relative}
+.ab-stage{position:relative;width:100%;aspect-ratio:1200/750;border:1px solid var(--text-3);overflow:hidden;background:var(--bg)}
 .ab-inner{position:absolute;left:0;top:0;width:1200px;height:750px;transform-origin:0 0;pointer-events:none}
 .ab-pg{position:absolute;left:0;top:0;width:1200px;height:750px;overflow:hidden;opacity:0;transition:opacity .45s}
 .ab-pg.on{opacity:1}
 .ab-pg img{position:absolute;left:0;top:0;width:1200px;display:block;will-change:transform}
 .ab-strip{position:absolute;left:0;width:1200px;background-size:1200px auto;background-repeat:no-repeat}
-.ab-ring{position:absolute;border:2.5px solid #0b0b0b;opacity:0;transition:opacity .2s}
+.ab-ring{position:absolute;border:2.5px solid var(--rule);opacity:0;transition:opacity .2s}
 .ab-ring.on{opacity:1}
 .ab-cur{position:absolute;left:0;top:0;width:26px;height:36px;z-index:5;transition:transform .9s cubic-bezier(.4,0,.2,1)}
-.ab-cap{position:absolute;left:0;right:0;bottom:0;background:#0b0b0b;color:#fcfcfb;padding:16px 26px 18px;display:flex;gap:18px;align-items:baseline;font:600 30px/1.25 "Source Serif 4",Georgia,serif}
-.ab-cap small{font:400 20px "Source Sans 3",sans-serif;color:#d6d4ce;white-space:nowrap}
+.ab-cur path{fill:var(--text);stroke:var(--bg);stroke-width:1.2}
+.ab-cap{position:absolute;left:1px;right:1px;bottom:1px;background:var(--text);color:var(--bg);padding:12px 20px 13px;display:flex;gap:14px;align-items:baseline;font:600 22px/1.25 "Source Serif 4",Georgia,serif}
+.ab-cap small{font:400 15px "Source Sans 3",sans-serif;opacity:.75;white-space:nowrap}
+@media (max-width:700px){.ab-cap{position:static;font-size:16px;padding:9px 12px 10px;min-height:80px}.ab-cap small{font-size:13px}}
 .ab-ctl{margin-top:8px;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
 .ab-nums{display:flex;gap:2px;margin-left:auto}
 .ab-nums button{border:0;background:none;cursor:pointer;font:14px "Source Sans 3",sans-serif;color:var(--text-3);padding:0 6px 1px;border-bottom:2px solid transparent}
@@ -368,7 +371,7 @@ td.strip{padding:2px 8px;line-height:0}
       <p>We want this site to be usable by academics, journalists, and everyday citizens. Any feedback is welcome at galenh [at] umich [dot] edu.</p>
     </div>
     <div class="ab-wrap">
-      <div class="ab-stage" id="ab-stage"><div class="ab-inner" id="ab-inner"></div></div>
+      <div class="ab-frame"><div class="ab-stage" id="ab-stage"><div class="ab-inner" id="ab-inner"></div></div><div class="ab-cap"><small id="ab-capn"></small><span id="ab-capt"></span></div></div>
       <div class="ab-ctl"><button class="linkbtn" id="ab-play">Pause</button><button class="linkbtn" id="ab-prev">Back</button><button class="linkbtn" id="ab-next">Next</button><span class="ab-nums" id="ab-nums"></span></div>
     </div>
   </div>
@@ -1518,7 +1521,11 @@ const ABOUT=(()=>{
     {p:3,t:"See allied legislators",scroll:true,go:true},
     {p:4,t:"Detail view of a legislator"}];
   const N=STEPS.length,REST=[1040,520],END=[],BEG=[],el=id=>document.getElementById(id);
-  let scale=1,at=0,playing=false,timers=[],raf=0,P=null,pgs=[],ptr,ring,nb,built=false;
+  let scale=1,at=0,playing=false,timers=[],raf=0,P=null,J=null,pgs=[],ptr,ring,nb,built=false;
+  // light or dark pictures, to match the colors in use (about/pN.webp and about/pN_dark.webp)
+  const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+  function skin(){const dk=J.dark&&isDark();pgs.forEach((g,k)=>{const src=`about/${dk?P[k].f.replace(".webp","_dark.webp"):P[k].f}?v=${J.taken}`;
+    if(g.src!==src){g.src=src;g.img.src=src;g.el.querySelectorAll(".ab-strip").forEach(x=>x.style.backgroundImage=`url(${src})`)}})}
   const fit=()=>{const w=el("ab-stage").clientWidth;if(w){scale=w/1200;el("ab-inner").style.transform=`scale(${scale})`}};
   const movePtr=(x,y)=>ptr.style.transform=`translate(${x}px,${y}px)`;
   const clear=()=>{timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf)};
@@ -1545,15 +1552,13 @@ const ABOUT=(()=>{
       wait(2800,()=>show(i+1))};
     if(s.scroll&&e!==BEG[i]){const dist=Math.abs(e-BEG[i]);wait(s.top||1100,()=>glide(s.p,BEG[i],e,Math.max(1000,Math.min(3200,700+dist*.6)),after))}
     else after()}
-  function build(j){P=j.pages;
+  function build(j){J=j;P=j.pages;
     STEPS.forEach((s,i)=>{const prev=i>0&&STEPS[i-1].p===s.p?END[i-1]:0;END[i]=s.scroll?P[s.p].scroll:prev;BEG[i]=s.scroll?prev:END[i]});
-    el("ab-inner").innerHTML=P.map(d=>{const src=`about/${d.f}?v=${j.taken}`,bg=`background-image:url(${src})`;
-      return `<div class="ab-pg"><img src="${src}" alt="">`+
-        (d.rt?`<div class="ab-strip rt" style="${bg};height:${d.rt.h}px;background-position:0 ${-d.rt.y}px;top:${d.rt.y}px"></div>`:"")+
-        `<div class="ab-strip" style="${bg};height:${d.hh}px;top:0"></div></div>`}).join("")+
+    el("ab-inner").innerHTML=P.map(d=>`<div class="ab-pg"><img alt="">`+
+        (d.rt?`<div class="ab-strip rt" style="height:${d.rt.h}px;background-position:0 ${-d.rt.y}px;top:${d.rt.y}px"></div>`:"")+
+        `<div class="ab-strip" style="height:${d.hh}px;top:0"></div></div>`).join("")+
       `<div class="ab-ring"></div>`+
-      `<svg class="ab-cur" viewBox="0 0 15 21"><path d="M1,1 L1,16 L5,12.5 L8,19.5 L10.5,18.5 L7.6,11.6 L13,11.6 Z" fill="#0b0b0b" stroke="#fcfcfb" stroke-width="1.2"/></svg>`+
-      `<div class="ab-cap"><small id="ab-capn"></small><span id="ab-capt"></span></div>`;
+      `<svg class="ab-cur" viewBox="0 0 15 21"><path d="M1,1 L1,16 L5,12.5 L8,19.5 L10.5,18.5 L7.6,11.6 L13,11.6 Z"/></svg>`;
     pgs=[...document.querySelectorAll("#ab-inner .ab-pg")].map(g=>({el:g,img:g.querySelector("img"),rt:g.querySelector(".rt")}));
     ptr=document.querySelector("#ab-inner .ab-cur");ring=document.querySelector("#ab-inner .ab-ring");
     el("ab-nums").innerHTML=STEPS.map((s,i)=>`<button title="${s.t}">${i+1}</button>`).join("");nb=[...el("ab-nums").children];
@@ -1564,7 +1569,7 @@ const ABOUT=(()=>{
     addEventListener("resize",fit);
     addEventListener("hashchange",()=>{if(playing&&!location.hash.startsWith("#about")){playing=false;clear()}});
     built=true;start()}
-  function start(){fit();movePtr(...REST);playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;show(0)}
+  function start(){skin();fit();movePtr(...REST);playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;show(0)}
   function marks(){
     const dot=(f,st)=>`<svg width="11" height="11" style="vertical-align:-1px"><circle cx="5.5" cy="5.5" r="${st?3.8:4.5}" fill="${f}" ${st?`stroke="${st}" stroke-width="1.6"`:""}/></svg>`,g2=css("--text-2");
     el("ab-marks").innerHTML=
